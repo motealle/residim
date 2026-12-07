@@ -23,15 +23,19 @@
 <meta property="og:url" content="https://residim.ir/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
-<link rel="icon" href="assets/icon.svg?v=64" type="image/svg+xml">
+<link rel="icon" href="assets/icon.svg?v=65" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=64">
+<link rel="stylesheet" href="assets/app.css?v=65">
 <script>try{var S0=JSON.parse(localStorage.getItem('residim-06')||'{}'),t=S0.theme;if(S0.aud==='org'){document.documentElement.dataset.aud='org';if(S0.adult)document.documentElement.dataset.adult=S0.adult}document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
-<script src="assets/inapp.js?v=64"></script>
-<script src="assets/qrcode.js?v=64" defer></script>
-<script src="assets/app.js?v=64" defer></script>
+<script>/* v65 density: auto-compact on small, short or sideways phones; the menu can pin it */
+(function(){var D=document.documentElement;function pick(){var m='auto';try{m=(JSON.parse(localStorage.getItem('residim-06')||'{}').dense)||'auto'}catch(e){}var w=innerWidth,h=innerHeight,c=m==='compact'||(m!=='comfy'&&(w<=380||h<=700&&w<760||(w>h&&h<=500)));D.dataset.dense=c?'compact':'comfy';D.dataset.denseMode=m}window.rsDense=pick;pick();var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(pick,120)});addEventListener('orientationchange',function(){setTimeout(pick,250)})})();
+/* v65 messenger mini app (ایتا): the registered address carries ?mini=eitaa; remembered for this tab so in-app navigation keeps it */
+(function(){try{var q=/[?&]mini=eitaa\b/.test(location.search)||/tgWebApp/.test(location.hash);if(q)sessionStorage.setItem('rs-mini','eitaa');if(sessionStorage.getItem('rs-mini')==='eitaa'){document.documentElement.dataset.mini='eitaa';var s=document.createElement('script');s.src='https://developer.eitaa.com/eitaa-web-app.js';s.async=true;s.onload=function(){window.dispatchEvent(new Event('rs-mini'))};document.head.appendChild(s)}}catch(e){}})();</script>
+<script src="assets/inapp.js?v=65"></script>
+<script src="assets/qrcode.js?v=65" defer></script>
+<script src="assets/app.js?v=65" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

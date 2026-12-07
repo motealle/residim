@@ -1242,20 +1242,18 @@ body.chat-open .page-bg,body.map-full .page-bg{visibility:hidden}
 .h-map{display:flex;flex-direction:column}
 @media (min-width:760px){
   .home-grid>.hero-sl{grid-area:hero;container:hero/inline-size}.home-grid>.h-map{grid-area:map}.home-grid>.school-main{grid-area:school}
-  .home-grid>.h-code{grid-area:code}.home-grid>.h-chips{grid-area:chips}.home-grid>.h-how{grid-area:how}
+  .home-grid>.h-more{grid-area:more}.home-grid>.go-door{grid-area:door}
   @container hero (max-width:540px){.hero-g svg.deco{width:112px;left:-12px;bottom:-16px}}
   @container hero (max-width:440px){.hero-g svg.deco{display:none}}
-  .home-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero hero" "school map" "code chips" "how how";align-items:stretch;max-width:980px;margin-inline:auto}
+  .home-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"hero hero" "school map" "door door" "more more";align-items:stretch;max-width:980px;margin-inline:auto}
   .home-grid>.card{align-content:start}
   .hero-sl{min-height:0}
   .school-main{display:flex!important;flex-direction:column;align-items:stretch}.school-main .sm-cta{margin-top:auto!important}
   .h-map .city{flex:1;aspect-ratio:auto;min-height:150px}
-  .h-chips{align-content:start}.h-chips .chips{flex:1;align-content:center}
-  .h-how .steps3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .h-how .steps3 li{flex-direction:column;gap:8px;font-size:.92rem;line-height:1.9}
+  .h-more{align-content:start}
 }
 @media (min-width:1100px){
-  .home-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"hero school" "code map" "chips map" "how how";max-width:1120px;gap:16px}
+  .home-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"hero school" "door door" "map more";max-width:1120px;gap:16px}
   .hero-sl{padding:30px 30px 34px!important}
   .hero-sl .sl:first-child h1{font-size:clamp(2.2rem,3.4vw,3rem)}
   .home-grid>.school-main{padding:24px 22px}
@@ -2366,3 +2364,67 @@ textarea.cap-ed{width:100%;box-sizing:border-box;font:inherit;font-size:.86rem;l
 @media (max-height:720px){.go-wt{padding:8px 10px;gap:8px}.go-wt .wt-r{transform:scale(.8)}.wt-n{font-size:.78rem;line-height:1.7;margin:0}#go-card .go-steps,#go-card .go-stp{transform:scale(.92);transform-origin:top center;margin-bottom:-4px}}
 #go-card .go-row2 button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #go-card .go-row2 button{min-width:0}
+
+/* ═════════ v65: one density switch for the whole app ═════════
+   html[data-dense="compact"] is set before first paint (index.html) when the screen is narrow (≤380), short (≤700) or a phone lies on its side;
+   the user can pin «فشرده» or «راحت» in the menu. Everything below only tightens spacing and hides decoration — no feature is removed. */
+.h-vals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.h-vals li{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:#ffffff38;color:#04140B;font-weight:800;font-size:.78rem;line-height:1.6}
+.h-vals .i{width:15px;height:15px}
+.h-more h2{font-size:1rem}
+.h-fold{border-top:1.5px solid var(--line);padding-top:8px}
+.h-fold>summary{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:800;cursor:pointer;list-style:none}
+.h-fold>summary::-webkit-details-marker{display:none}
+.h-fold>summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg);transition:transform .2s;opacity:.6}
+.h-fold[open]>summary::after{transform:rotate(135deg)}
+.h-fold>summary .i{width:20px;height:20px;color:var(--ac)}
+.h-fold[open]{display:grid;gap:10px}
+.dense-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.dense-seg button{flex:1;min-height:38px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:800;font-size:.8rem}
+.dense-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #0002}
+.dense-row{display:grid;gap:6px;padding:8px 4px}
+.dense-row small{color:var(--muted);font-size:.74rem}
+:root[data-dense="compact"]{font-size:15px}
+:root[data-dense="compact"] .app{padding-inline:10px;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+:root[data-dense="compact"] .card{padding:13px;border-radius:18px}
+:root[data-dense="compact"] .stack{gap:10px}
+:root[data-dense="compact"] .home-grid{gap:10px}
+:root[data-dense="compact"] .btn{min-height:46px;padding:0 16px;border-radius:14px}
+:root[data-dense="compact"] .btn.sm{min-height:38px;padding:0 12px}
+:root[data-dense="compact"] .chip{min-height:40px;padding:0 12px}
+:root[data-dense="compact"] h1{font-size:1.45rem}
+:root[data-dense="compact"] h2{font-size:1rem}
+:root[data-dense="compact"] .dock{bottom:calc(6px + env(safe-area-inset-bottom));padding:4px;border-radius:18px}
+:root[data-dense="compact"] .dock button{min-height:46px;font-size:.72rem}
+:root[data-dense="compact"] .hero-g{padding:18px 16px;gap:10px;border-radius:24px}
+:root[data-dense="compact"] .hero-g h1{font-size:clamp(1.7rem,8vw,2.2rem)}
+:root[data-dense="compact"] .hero-g p{font-size:.92rem;line-height:1.8}
+:root[data-dense="compact"] .hero-g svg.deco{width:104px;bottom:-18px;opacity:.5}
+:root[data-dense="compact"] .h-map .city,:root[data-dense="compact"] .empty>.city{display:none}
+:root[data-dense="compact"] .school-main{padding:14px;gap:8px;border-radius:20px}
+:root[data-dense="compact"] .school-main .sm-txt{display:none}
+:root[data-dense="compact"] .go-door{padding:10px 12px}
+:root[data-dense="compact"] .go-door small{display:none}
+:root[data-dense="compact"] .steps3 li{font-size:.9rem}
+:root[data-dense="compact"] .sheet{padding-inline:12px}
+:root[data-dense="compact"] .drawer{padding-inline:10px}
+:root[data-dense="compact"] .mi{min-height:44px}
+:root[data-dense="compact"] .hint{padding:9px 11px;font-size:.86rem}
+@media (min-width:760px){:root[data-dense="compact"] .h-map .city{display:block}}
+/* in a messenger mini app the host draws its own header and back button */
+:root[data-mini] #inapp{display:none!important}
+.mini-b{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--ac) 10%,var(--surface));border:1.5px solid color-mix(in srgb,var(--ac) 35%,var(--line));margin-bottom:6px}
+.mini-b>svg{width:22px;height:22px;color:var(--ac)}.mini-b b{display:block}.mini-b small{display:block;color:var(--muted);font-size:.76rem;line-height:1.7}.mini-b .grow{flex:1 1 160px}.mini-b .btn{flex:1 0 100%}
+.tell-mi b{display:block;font-size:.9rem}.tell-mi small{display:block;color:var(--muted);font-size:.74rem;font-weight:600}
+.tell-mi>svg:first-child{color:var(--ac)}
+:root[data-dense="compact"] .h-map{padding:8px}
+:root[data-dense="compact"] .wiz-art{display:none}
+:root[data-dense="compact"] .wiz-q{font-size:1.35rem}
+:root[data-dense="compact"] .wiz-help{font-size:.9rem}
+:root[data-dense="compact"] .wiz-body{gap:12px;padding-inline:12px}
+:root[data-dense="compact"] .wiz-foot{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+:root[data-dense="compact"] .choice{min-height:54px;padding:8px 12px;gap:10px;border-radius:14px}
+:root[data-dense="compact"] .kinds{grid-template-columns:repeat(3,1fr);gap:8px}
+:root[data-dense="compact"] .kinds .choice{min-height:84px;gap:4px;font-size:.84rem;padding:8px 4px}
+:root[data-dense="compact"] .kinds .choice[data-v="school"]{min-height:58px;flex-direction:row;justify-content:center;gap:10px}
+:root[data-dense="compact"] .kinds .choice[data-v="school"] .kind-ic{margin:0}

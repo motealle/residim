@@ -5,6 +5,8 @@
   try {
     var ua = navigator.userAgent || '', L = location;
     if (/ResidimApp/.test(ua) || /[?&]inapp=0/.test(L.search)) return;
+    // v65: inside the Eitaa mini app we stay put — the app adapts itself (index.html sets data-mini)
+    if (document.documentElement.dataset.mini || /[?&]mini=eitaa\b/.test(L.search)) return;
     var and = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
     var named = /(Eitaa|Bale|Rubika|Soroush|Telegram|Instagram|FBAN|FBAV|FB_IAB|Line\/|WhatsApp|Snapchat|Twitter|MicroMessenger|GSA\/)/i.test(ua);
     var inApp = named || (and && /; wv\)/.test(ua)) || (ios && !/Safari\//.test(ua) && /Mobile\//.test(ua));

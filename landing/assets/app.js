@@ -26,6 +26,7 @@ const ic = (n, cls = 'i') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const SITE = 'https://residim.ir', SITE_HOST = 'residim.ir';
 const CAP = window.Capacitor, NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform()), NP = NATIVE ? (CAP.Plugins || {}) : {};
+const MINI = document.documentElement.dataset.mini === 'eitaa', EW = () => (window.Eitaa && window.Eitaa.WebApp) || null; // v65 Eitaa mini app
 const APPVER = (navigator.userAgent.match(/ResidimApp\/([\d.]+)/) || [])[1] || '';
 const CLIENT = NATIVE ? 'android/' + (APPVER || '1') : 'web'; // never the hosting account's technical domain
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -116,7 +117,7 @@ const SND = { ctx: null };
 const SND_FILE = { tune: 'tune', arrive: 'arrived', done: 'done', door: 'door', urgent: 'urgent', boarded: 'boarded', start: 'start', invite: 'invite', team: 'team', remind: 'remind', msg: 'msg' };
 const SND_ALT = { tune: 'done', door: 'honk', urgent: 'honk', boarded: 'step', start: 'whoosh', invite: 'ok', team: 'done', remind: 'ok', msg: 'tap' };
 function sndLoad(name) { const c = SND.ctx; if (!c) return; SND.buf = SND.buf || {}; if (SND.buf[name] !== undefined) return; SND.buf[name] = null;
-  fetch('assets/snd/' + name + '.mp3?v=64').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => c.decodeAudioData(a)).then(b => { SND.buf[name] = b; }).catch(() => { SND.buf[name] = false; }); }
+  fetch('assets/snd/' + name + '.mp3?v=65').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => c.decodeAudioData(a)).then(b => { SND.buf[name] = b; }).catch(() => { SND.buf[name] = false; }); }
 function snd(kind) {
   if (S.sound !== false && SND_FILE[kind]) { try { if (!SND.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) SND.ctx = new AC(); }
     const c = SND.ctx; if (c) { if (c.state === 'suspended') c.resume(); const nm = SND_FILE[kind]; sndLoad(nm); Object.values(SND_FILE).forEach(sndLoad); const b = SND.buf[nm];
@@ -278,7 +279,7 @@ async function mapLib() {
     }
     await loadCss('assets/maplibre-gl.css');
     await loadJs('assets/maplibre-gl.js', () => !!window.maplibregl, 12000);
-    try { const pr = window.maplibregl.setRTLTextPlugin(new URL('assets/rtl-text.js?v=64', location.href).href, true); if (pr && pr.catch) pr.catch(() => { MapKit.noRtl = true; }); } catch (e) { MapKit.noRtl = true; }
+    try { const pr = window.maplibregl.setRTLTextPlugin(new URL('assets/rtl-text.js?v=65', location.href).href, true); if (pr && pr.catch) pr.catch(() => { MapKit.noRtl = true; }); } catch (e) { MapKit.noRtl = true; }
     return (MapKit.lib = { name: 'libre', G: window.maplibregl });
   })();
   try { return await MapKit.loading; } catch (e) { MapKit.failed = true; MapKit.loading = null; throw e; }
@@ -287,7 +288,7 @@ async function makeMap(el, center, zoom) {
   const L = await mapLib();
   let map;
   if (L.name === 'neshan') map = new L.G.Map({ mapType: (isDark() && L.G.Map.mapTypes.neshanVectorNight) || L.G.Map.mapTypes.neshanVector, container: el, zoom, pitch: 0, center: [center[1], center[0]], minZoom: 4, maxZoom: 19, trackResize: true, mapKey: CFG.web_key, poi: false, traffic: false, mapTypeControllerOptions: { show: false } });
-  else map = new L.G.Map({ container: el, style: isDark() ? 'assets/map-style-dark.json?v=64' : 'assets/map-style.json?v=64', center: [center[1], center[0]], zoom, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+  else map = new L.G.Map({ container: el, style: isDark() ? 'assets/map-style-dark.json?v=65' : 'assets/map-style.json?v=65', center: [center[1], center[0]], zoom, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
   await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('map-timeout')), 10000);
     map.on('load', () => { clearTimeout(t); res(); });
@@ -636,12 +637,14 @@ function slideWatch() { const tr = $('#sl-track'); if (!tr || tr.dataset.w) retu
   ['pointerdown', 'touchstart', 'focusin'].forEach(ev => tr.addEventListener(ev, () => { hold = Date.now(); }, { passive: true }));
   clearInterval(ui.shT); ui.shT = setInterval(() => { if (!document.body.contains(tr)) return clearInterval(ui.shT); if (i === 1 && !document.hidden) shareStep(); }, 1900);
   clearInterval(ui.slT); ui.slT = setInterval(() => { if (!document.body.contains(tr)) return clearInterval(ui.slT); if (document.hidden || Date.now() - hold < 12000 || matchMedia('(prefers-reduced-motion:reduce)').matches) return; if (i === 1 && $('#sh-scene') && $('#sh-scene').dataset.step !== '4') return; if (i === 0 && (ui.slW = (ui.slW || 0) + 1) < 3) return; ui.slW = 0; i = (i + 1) % tr.children.length; const c = tr.children[i]; tr.scrollBy({ left: c.getBoundingClientRect().left - tr.getBoundingClientRect().left, behavior: 'smooth' }); dots(); }, 6500); }
+/* v65: the three promises a family checks first, always visible on the first slide (family-centred, same-gender rule, like-minded families) */
+const VALS = () => `<ul class="h-vals" aria-label="اصول رسیدیم">${(orgAud() ? [['home', 'همکار و هم‌محله، نه غریبه'], ['shield', 'فقط با هم‌جنس'], ['heart', 'هم‌باورها کنار هم']] : [['home', 'خانواده‌محور'], ['shield', 'دختر با دختر، پسر با پسر'], ['heart', 'خانواده‌های هم‌باور کنار هم']]).map(([i, t]) => `<li>${ic(i, 'i')}${t}</li>`).join('')}</ul>`;
 function home() {
   const dr = S.drafts[0];
   const ORG = orgAud(), DOOR = CFG.flags && CFG.flags.go_on === false ? '' : `<button class="go-door" data-a="intro-now"><span class="gd-ic" aria-hidden="true">⚡</span><span class="grow"><b>هر روز بین خانه و کار یا دانشگاه؟</b><small>«دارم می‌روم»: یک بار خانه و مقصد را بگذارید؛ بعد با یک تپ، هم‌مسیرهای نزدیک خبر می‌شوند.</small></span><span class="gd-cta">۲ دقیقه ${ic('back', 'i flip')}</span></button>`;
   return `<div class="home-grid"><section class="hero-g hero-sl" aria-roledescription="اسلاید"><div class="sl-track" id="sl-track"><div class="sl"><span class="small" style="font-weight:800">${ORG ? 'هم‌مسیر، نه غریبه!' : 'سرویس مشارکتی!'}</span><h1>${ORG ? 'همکار، همسایه،<br>رسیدیم!' : 'مامان، بابا،<br>رسیدیم!'}</h1>
     <p>${ORG ? 'هم‌مسیرِ همکار و هم‌محله‌تان را پیدا کنید؛ با یک تپ «دارم می‌روم» یا یک تیمِ ثابت، با هم بروید و برسید. برای محل کار، دانشگاه، و مدرسه‌ی بچه‌ها.' : 'هم‌مسیرهای نزدیک‌تان را پیدا کنید، تیم شوید و نوبتی ببرید و بیاورید؛ برای مدرسه، مهد، آموزشگاه، باشگاه، محل کار و دانشگاه.'}</p>
-    <div class="row wrap">${dr ? `<button class="btn" data-a="resume-draft">ادامه‌ی ثبت‌نام «${esc(dr.label || 'مسیر')}»</button>` : `<button class="btn" data-a="new-profile">شروع کنیم؛ ۲ دقیقه</button>`}<button class="btn line" data-a="login">قبلاً ثبت‌نام کرده‌ام</button></div>${artCar('deco')}</div>${SLIDES.map((x, i) => `<div class="sl sl-${i + 1}">${typeof x.html === 'function' ? x.html() : x.html}${x.b ? `<button class="btn" data-a="${x.a}">${x.b}</button>` : ''}</div>`).join('')}</div>
+    ${VALS()}<div class="row wrap">${dr ? `<button class="btn" data-a="resume-draft">ادامه‌ی ثبت‌نام «${esc(dr.label || 'مسیر')}»</button>` : `<button class="btn" data-a="new-profile">شروع کنیم؛ ۲ دقیقه</button>`}<button class="btn line" data-a="login">قبلاً ثبت‌نام کرده‌ام</button></div>${artCar('deco')}</div>${SLIDES.map((x, i) => `<div class="sl sl-${i + 1}">${typeof x.html === 'function' ? x.html() : x.html}${x.b ? `<button class="btn" data-a="${x.a}">${x.b}</button>` : ''}</div>`).join('')}</div>
     <div class="sl-dots" role="tablist">${[0, ...SLIDES.keys()].map((_, i) => `<button data-a="sl-go" data-v="${i}" aria-label="اسلاید ${fa(i + 1)}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div></section>
   <section class="card stack h-map">${cityAnim(orgAud() ? 'با همکارها می‌رویم، با هم می‌رسیم' : 'نوبتی می‌بریم، نوبتی می‌آوریم')}<button class="map-entry" id="peek-home" data-a="peek-home">${ic('pin')}<span class="grow"><b>کسی نزدیک من هست؟</b><small>بی‌نام می‌شماریم؛ نه نامی، نه خانه‌ای. موقعیتتان ذخیره نمی‌شود.</small></span>${ic('back')}</button></section>
   ${ORG ? DOOR : ''}
@@ -652,10 +655,10 @@ function home() {
     <span class="sm-pts"><span>${ic('check')}دختر با دختر، پسر با پسر</span><span>${ic('check')}نزدیک‌ترین‌ها روی نقشه</span><span>${ic('check')}حساب شفاف</span></span>
     <span class="btn sm-cta">ثبت‌نام مدرسه؛ ۲ دقیقه ${ic('back')}</span></button>
   ${ORG ? '' : DOOR}
-  <section class="card stack h-code"><h2>کد مدرسه یا مکان دارید؟</h2><p class="muted small">روی پوستر هر مدرسه، آموزشگاه یا شرکت یک کد ۸ حرفی و لینکی مثل <b dir="ltr">residim.ir/ABCD2345</b> هست. کد را بزنید تا مستقیم به ثبت‌نام همان‌جا بروید؛ مکانش از قبل تنظیم شده و فقط بقیه را پر می‌کنید.</p><div class="row"><div class="field grow"><label for="code" class="hide">کد</label><input id="code" dir="ltr" placeholder="ABCD2345 یا لینک کامل" maxlength="60"></div><button class="btn" data-a="go-code">برو</button></div></section>
-  <section class="card stack h-chips"><h2 style="font-size:1rem">برای جاهای دیگر هم هم‌مسیر پیدا کنید</h2>
-    <div class="chips">${Object.entries(KINDS).filter(([k]) => k !== 'other' && k !== 'school' && (k !== 'station' || CFG.flags.station_on)).map(([k, v]) => `<button class="chip kchip" data-a="new-profile" data-kind="${k}">${ic(v.ic, 'i')}${k === 'station' ? 'برگشت از سفر' : v.n}</button>`).join('')}</div></section>
-  <section class="card h-how"><h2 style="margin-bottom:10px">چطور کار می‌کند؟</h2><ol class="steps3"><li>چند سؤال ساده؛ کجا زندگی می‌کنید، کی می‌روید، چه سهمی دارید.</li><li>نزدیک‌ترین هم‌مسیرها را روی نقشه و فهرست می‌بینید؛ با یک تپ «هم‌مسیر شویم؟»</li><li>تیم که شدید، نوبت‌ها، رسیدن بچه‌ها و حساب‌ها روشن است.</li></ol></section></div>`;
+  <section class="card stack h-more"><h2>جاهای دیگر هم هست</h2>
+    <div class="chips">${Object.entries(KINDS).filter(([k]) => k !== 'other' && k !== 'school' && (k !== 'station' || CFG.flags.station_on)).map(([k, v]) => `<button class="chip kchip" data-a="new-profile" data-kind="${k}">${ic(v.ic, 'i')}${k === 'station' ? 'برگشت از سفر' : v.n}</button>`).join('')}</div>
+    <details class="h-fold"><summary>${ic('ticket', 'i')}کد یا لینکِ پوستر دارم</summary><div class="row"><div class="field grow"><label for="code" class="hide">کد</label><input id="code" dir="ltr" placeholder="ABCD2345 یا لینک کامل" maxlength="60"></div><button class="btn" data-a="go-code">برو</button></div><p class="muted small">کد ۸ حرفیِ روی پوستر مدرسه، آموزشگاه یا شرکت (مثل <b dir="ltr">residim.ir/ABCD2345</b>)؛ مکانش از قبل تنظیم شده و فقط بقیه را پر می‌کنید.</p></details>
+    <details class="h-fold"><summary>${ic('list', 'i')}چطور کار می‌کند؟ سه گام</summary><ol class="steps3"><li>چند سؤال ساده؛ کجا زندگی می‌کنید، کی می‌روید، چه سهمی دارید.</li><li>نزدیک‌ترین هم‌مسیرها را روی نقشه و فهرست می‌بینید؛ با یک تپ «هم‌مسیر شویم؟»</li><li>تیم که شدید، نوبت‌ها، رسیدن بچه‌ها و حساب‌ها روشن است.</ol></section></div>`;
 }
 function placeLanding(pl) {
   const k = KINDS[pl.kind] || KINDS.other;
@@ -983,9 +986,9 @@ function moneyTab(p) {
 function renderTop() {
   const p = active();
   let t;
-  if (ui.admin) t = `<img src="assets/icon.svg?v=64" alt=""><span><b>پیشخوان مدیریت</b><small>رسیدیم</small></span>`;
+  if (ui.admin) t = `<img src="assets/icon.svg?v=65" alt=""><span><b>پیشخوان مدیریت</b><small>رسیدیم</small></span>`;
   else if (p) { const c = profColor(p); t = `<span class="kind-ic" style="--kc:${c.c};--ki:${c.i}">${ic(KINDS[p.kind] ? KINDS[p.kind].ic : 'dots', '')}</span><span class="grow tt" style="min-width:0"><span class="tt-r"><b class="mqw"><span>${esc(p.label)}</span></b><span class="pchip">${ic('down', '')}</span></span><small class="mqw"><span>${p.team ? esc(teamName(p.team)) + ' – ' : ''}${esc(placeName(p) || 'مکان انتخاب نشده')}</span></small></span>`; }
-  else t = `<img src="assets/icon.svg?v=64" alt=""><span><b>رسیدیم</b><small>${orgAud() ? 'هم‌مسیرِ همکار و همسایه' : 'سرویس مشارکتی والدین'}</small></span>`;
+  else t = `<img src="assets/icon.svg?v=65" alt=""><span><b>رسیدیم</b><small>${orgAud() ? 'هم‌مسیرِ همکار و همسایه' : 'سرویس مشارکتی والدین'}</small></span>`;
   $('#title').innerHTML = t; requestAnimationFrame(() => mqFit($('#title'))); $('#title').dataset.a = p && !ui.admin ? 'switcher' : '';
   $('#title').setAttribute('role', p ? 'button' : ''); $('#title').tabIndex = p ? 0 : -1;
   paintBell();
@@ -1083,7 +1086,7 @@ function drawer(keep) {
   const old = keep && $('.drawer'), st = old ? old.scrollTop : 0;
   const grp = (k, i, t, body) => `<div class="grp"><button class="sec-h" data-a="toggle" data-v="${k}" aria-expanded="${!!ui.open[k]}"><span>${ic(i, 'i')} ${t}</span>${ic('down', 'i chev' + (ui.open[k] ? ' open' : ''))}</button><div class="plist ${ui.open[k] ? '' : 'closed'}" style="max-height:${ui.open[k] ? 700 : 0}px">${body}</div></div>`;
   const html = `
-    <div class="dr-head"><img src="assets/icon.svg?v=64" width="40" height="40" alt=""><div class="dr-title"><b>رسیدیم <span class="beta-t">(آزمایشی)</span></b><small dir="auto">${S.phone ? esc(fa(S.phone.replace(/^(\d{4})\d{3}/, '$1•••'))) : S.token ? 'مهمان – شماره تأیید نشده' : 'هنوز وارد نشده‌اید'}</small></div>${S.token ? `<button class="icon-btn sq" data-a="my-info" aria-label="اطلاعات من" title="اطلاعات من">${ME.info && ME.info.av ? `<img class="fab-av" src="${esc(ME.info.av)}" alt="" draggable="false">` : ic('user')}</button>` : ''}<button class="icon-btn sq" data-a="theme" aria-label="${isDark() ? 'حالت روز' : 'حالت شب'}">${ic(isDark() ? 'sun' : 'moon')}</button><button class="icon-btn sq" data-a="close" aria-label="بستن">${ic('close')}</button></div>
+    <div class="dr-head"><img src="assets/icon.svg?v=65" width="40" height="40" alt=""><div class="dr-title"><b>رسیدیم <span class="beta-t">(آزمایشی)</span></b><small dir="auto">${S.phone ? esc(fa(S.phone.replace(/^(\d{4})\d{3}/, '$1•••'))) : S.token ? 'مهمان – شماره تأیید نشده' : 'هنوز وارد نشده‌اید'}</small></div>${S.token ? `<button class="icon-btn sq" data-a="my-info" aria-label="اطلاعات من" title="اطلاعات من">${ME.info && ME.info.av ? `<img class="fab-av" src="${esc(ME.info.av)}" alt="" draggable="false">` : ic('user')}</button>` : ''}<button class="icon-btn sq" data-a="theme" aria-label="${isDark() ? 'حالت روز' : 'حالت شب'}">${ic(isDark() ? 'sun' : 'moon')}</button><button class="icon-btn sq" data-a="close" aria-label="بستن">${ic('close')}</button></div>
     ${S.token ? `<div class="dr-duo">${goAllowed() ? (S.go ? `<button class="dr-go" data-a="go-exit"><span class="gch-ic">${ic('team')}</span><span class="grow"><b>سرویس ثابت</b><small>هم‌مسیرها، تیم، حساب</small></span></button>` : `<button class="dr-go ${ui.goHot ? 'hot' : ''}" data-a="go-open"><span class="gch-ic">${ic('now')}</span><span class="grow"><b>دارم می‌روم</b><small>${ui.goHot ? 'الان به کارتان می‌آید' : 'نقشه و رفتن با یک تپ'}</small></span></button>`) : ''}<button class="dr-me" data-a="my-info">${ic('user')}<span>اطلاعات من</span></button></div>` : ''}
     <div class="sec-h"><span>مسیرهای من <button class="q-mark" data-a="glossary" aria-label="مسیر یعنی چه؟">؟</button></span><button class="link small" data-a="new-profile">${ic('plus')}تازه</button></div>
     <div class="pgroup">${ps.length ? ps.map(x => `<div class="pwrap ${x.id === S.active ? 'on' : ''}${x.id === S.active && ui.pcol ? ' col' : ''}">${profRow(x)}${!x.complete && !x.shared ? `<button class="pdel" data-a="prof-del" data-id="${x.id}" aria-label="پاک کردن «${esc(x.label)}»">${ic('close')}</button>` : ''}${x.id === S.active ? profPanel(x) : ''}</div>`).join('') : `<button class="p-empty" data-a="new-profile">${ic('plus')}<span><b>اولین مسیر را بسازید</b><small>مدرسه، مهد، محل کار…؛ ۲ دقیقه</small></span></button>`}</div>
@@ -1093,14 +1096,15 @@ function drawer(keep) {
     ${ME.host ? `<div class="host-b">${ME.host.logo ? `<img src="${esc(ME.host.logo)}" alt="" width="40" height="40">` : ic('spark')}<span class="grow"><b>مهمانِ ${esc(ME.host.name)} هستید</b><small>${ME.host.staff ? 'به‌عنوان کادر مدرسه' : 'مدرسه اشتراک گرفته و همه را مهمان کرده است'}؛ همه‌ی امکاناتِ ویژه تا ${esc(new Date(ME.host.until * 1000).toLocaleDateString('fa-IR', { month: 'long', day: 'numeric' }))} برایتان باز است.</small></span></div>` : ''}
     ${(ME.staff || []).filter(x => x.admin).map(x => `<button class="mi schools-mi" data-a="staff-panel" data-id="${x.place_id}"><span class="dong-ic">${ic('school')}</span><span class="grow"><b>پنل ${esc(x.name)}</b><small>شما مدیرِ پنل این مدرسه‌اید</small></span>${ic('back')}</button>`).join('')}
     <div class="sep"></div>
+    ${miniCard()}<button class="mi tell-mi" data-a="tell">${ic('share')}<span class="grow"><b>معرفی رسیدیم به دیگران</b><small>هر خانواده‌ی تازه، هم‌مسیرِ نزدیک‌تر برای همه</small></span></button>
     <div class="qtiles">${CFG.flags.ads !== false ? `<a class="qt q-ads" href="/ads/">${ic('list')}<span>آگهی‌ها</span></a>` : ''}${CFG.flags.stories !== false ? `<a class="qt q-st" href="stories/">${ic('spark')}<span>قصه‌ها</span></a>` : ''}${CFG.donate && (CFG.donate.card || CFG.donate.gateway) ? `<button class="qt q-dg" data-a="donate">${ic('heart')}<span>دنگ خیر</span></button>` : ''}</div>
     ${(() => { const sc = `<a class="lux lux-sc schools-mi" href="schools/"><span class="lux-k">برای مدیر و انجمن اولیا</span><b>رسیدیم مدرسه</b><small>پنل مدرسه، اردو، پیام به همه</small><span class="lux-art" aria-hidden="true">🏫</span><span class="lux-go">ببینید ${ic('back', 'i flip')}</span></a>`,
       og = `<a class="lux lux-og schools-mi orgs-mi" href="orgs/"><span class="lux-k">برای منابع انسانی</span><b>رسیدیم سازمان</b><small>ایاب‌وذهاب همکاران، پایلوت رایگان</small><span class="lux-art" aria-hidden="true">🏢</span><span class="lux-go">ببینید ${ic('back', 'i flip')}</span></a>`;
       return `<div class="dr-cap">برای مدرسه و سازمان</div><div class="dr-biz">${sceneOrg() ? og + sc : sc + og}</div>`; })()}
-    ${standalone() || NATIVE || S.installed ? '' : `<button class="mi slim" data-a="install-pwa">${ic('install')}<span class="grow">نصب رسیدیم روی این دستگاه</span></button>`}
+    ${standalone() || NATIVE || MINI || S.installed ? '' : `<button class="mi slim" data-a="install-pwa">${ic('install')}<span class="grow">نصب رسیدیم روی این دستگاه</span></button>`}
     <button class="mi slim" data-a="bug">${ic('flag')}<span class="grow">گزارش مشکل</span><small>مستقیم به سازنده‌ها</small></button>
     ${grp('help', 'guide', 'راهنما و ارتباط', mi('guide', 'guide', 'راهنمای رسیدیم') + mi('glossary', 'book', 'واژه‌نامه‌ی رسیدیم') + mi('notif-guide', 'bell', 'چه خبری کجا می‌رسد؟') + `<a class="mi" href="pricing/">${ic('coin')}<span class="grow">تعرفه‌ها: رایگان کجاست، پولی کجا</span></a>` + mi('support', 'ticket', 'پشتیبانی (مشکلی دارم)') + mi('feedback', 'spark', 'نظر و پیشنهاد ⭐') + mi('about', 'heart', 'درباره‌ی ما'))}
-    ${grp('set', 'gear', 'تنظیمات', `<label class="mi"><span style="display:contents">${ic('sound')}</span><span class="grow">صداهای اپ</span><input type="checkbox" class="tgl" data-a="sound" ${S.sound !== false ? 'checked' : ''}></label>` + mi('notify', 'bell', 'اعلان‌ها') + mi('sub', 'spark', CFG.flags.paid_mode ? 'اشتراک تیم' : 'اشتراک تیم (فعلاً رایگان)') + mi('radio', 'radio', 'رادیو رسیدیم') + mi('rules', 'shield', 'قوانین و حریم خصوصی') + (S.token ? mi('logout', 'logout', 'خروج از حساب') : ''))}
+    ${grp('set', 'gear', 'تنظیمات', `<label class="mi"><span style="display:contents">${ic('sound')}</span><span class="grow">صداهای اپ</span><input type="checkbox" class="tgl" data-a="sound" ${S.sound !== false ? 'checked' : ''}></label>` + `<div class="dense-row"><span>${ic('list', 'i')} اندازه‌ی نمایش</span><div class="dense-seg" role="group" aria-label="اندازه‌ی نمایش">${[['auto', 'خودکار'], ['compact', 'فشرده'], ['comfy', 'راحت']].map(([k, n]) => `<button data-a="dense" data-v="${k}" aria-pressed="${(S.dense || 'auto') === k}">${n}</button>`).join('')}</div><small>«خودکار»: روی گوشیِ کوچک، کوتاه یا افقی، خودش فشرده می‌شود${document.documentElement.dataset.dense === 'compact' ? ' (الان فشرده است)' : ''}.</small></div>` + mi('notify', 'bell', 'اعلان‌ها') + mi('sub', 'spark', CFG.flags.paid_mode ? 'اشتراک تیم' : 'اشتراک تیم (فعلاً رایگان)') + mi('radio', 'radio', 'رادیو رسیدیم') + mi('rules', 'shield', 'قوانین و حریم خصوصی') + (S.token ? mi('logout', 'logout', 'خروج از حساب') : ''))}
     ${S.token ? '' : mi('login', 'user', 'ورود به حساب')}
     ${(CFG.flags.test_tools && S.dev) ? `<div class="sep"></div><div class="test-zone"><button class="sec-h" data-a="toggle" data-v="test" aria-expanded="${ui.open.test}"><span>${ic('flask', 'i')} گزینه‌های آزمایشی</span>${ic('down', 'i chev' + (ui.open.test ? ' open' : ''))}</button>
       <div class="plist ${ui.open.test ? '' : 'closed'}" style="max-height:${ui.open.test ? 600 : 0}px">
@@ -1110,7 +1114,7 @@ function drawer(keep) {
       ${mi('t-reset', 'logout', 'بازنشانی کامل (از صفر)')}
       ${mi('admin', 'gear', 'پیشخوان مدیریت')}</div></div>` : ''}
     <div class="trust-slot"></div>
-    <div class="ver-box">${NATIVE ? `${ic('install')}<span>اپ اندروید رسیدیم${APPVER ? ' – نسخه ' + fa(APPVER) : ''}<br><small>نسخه‌ی وب ۶۴</small></span>` : `<span>نسخه‌ی وب ۶۴${ui.apk && ui.apk.ver ? ' – اپ اندروید ' + fa(ui.apk.ver) : ''}</span>${ui.apk && ui.apk.url ? `<a class="btn sm ac" href="${esc(ui.apk.url)}" download>${ic('install')}دانلود اپ اندروید</a>` : ''}`}<small class="muted">${CFG.service ? 'فاصله‌ها از نقشه‌ی نشان' : 'فاصله‌ها تقریبی'}</small></div>`;
+    <div class="ver-box">${NATIVE ? `${ic('install')}<span>اپ اندروید رسیدیم${APPVER ? ' – نسخه ' + fa(APPVER) : ''}<br><small>نسخه‌ی وب ۶۵</small></span>` : `<span>نسخه‌ی وب ۶۴${ui.apk && ui.apk.ver ? ' – اپ اندروید ' + fa(ui.apk.ver) : ''}</span>${ui.apk && ui.apk.url ? `<a class="btn sm ac" href="${esc(ui.apk.url)}" download>${ic('install')}دانلود اپ اندروید</a>` : ''}`}<small class="muted">${CFG.service ? 'فاصله‌ها از نقشه‌ی نشان' : 'فاصله‌ها تقریبی'}</small></div>`;
   if (keep === 'html') { ui.inDrawer = false; return html; }
   if (old) { old.innerHTML = html; old.scrollTop = st; }
   else { $('#layer').innerHTML = `<div class="scrim" data-a="close"></div><nav class="drawer" aria-label="منوی کناری" tabindex="-1">${html}</nav>`; $('.drawer').focus(); }
@@ -1179,7 +1183,7 @@ async function ambView() {
       <div class="row"><input id="amb-pl" dir="ltr" placeholder="WPXJUG5A" maxlength="8" style="flex:1"><button class="btn ac" data-a="amb-make">ساختن</button></div><div id="amb-out"></div></section>
     <section class="card stack"><h2>ایده‌های سریع</h2><ol class="steps3"><li>پوستر A5 را روی تابلوی اعلانات مدرسه (با اجازه‌ی مدرسه) بچسبانید.</li><li>متن آماده و لینک را در گروه کلاس و کانال مدرسه بگذارید؛ صبح‌های شنبه بهترین زمان است.</li><li>از ۲ خانواده‌ی هم‌محله بخواهید با هم ثبت‌نام کنند؛ تیم زودتر شکل می‌گیرد.</li></ol></section>
     ${A.list.length ? `<section class="card"><h2>ثبت‌شده‌ها</h2><table><tr><th>تاریخ</th><th>مکان</th><th>نوع</th><th>مبلغ</th></tr>${A.list.slice(0, 60).map(x => `<tr><td>${jLabel(new Date(x.created * 1000))}</td><td>${esc(x.place || '—')}</td><td>${x.kind === 'team' ? 'تیم شد' : 'ثبت‌نام'}</td><td>${money(x.amount)}${+x.paid ? ' ✓' : ''}</td></tr>`).join('')}</table></section>` : ''}</div>`;
-  $('#dock').classList.add('hide'); document.body.classList.add('amb-mode'); $('#title').innerHTML = `<img src="assets/icon.svg?v=64" alt=""><span><b>رسیدیم</b><small>صفحه‌ی سفیران</small></span>`;
+  $('#dock').classList.add('hide'); document.body.classList.add('amb-mode'); $('#title').innerHTML = `<img src="assets/icon.svg?v=65" alt=""><span><b>رسیدیم</b><small>صفحه‌ی سفیران</small></span>`;
 }
 function reportHtml(p, T) {
   const H = (ui.hist && ui.hist.trips) || [], done = H.filter(x => x.status === 'done').sort((a, b) => a.date < b.date ? -1 : 1), b = balances(T), now = new Date();
@@ -1213,7 +1217,7 @@ async function saveBlob(blob, name, title, text) {
 }
 /** Render an element (inside #print-root) to a PNG or a paged A4 PDF that never cuts through a row or a line. */
 async function elToFile(el, kind, name, title) {
-  try { await loadJs('assets/html2canvas.min.js?v=64', () => !!window.html2canvas, 20000); if (kind === 'pdf') await loadJs('assets/jspdf.umd.min.js?v=64', () => !!(window.jspdf && window.jspdf.jsPDF), 20000); } catch (e) { toast('بارگذاری ابزار ساخت فایل نشد؛ اینترنت را بررسی کنید.'); return false; }
+  try { await loadJs('assets/html2canvas.min.js?v=65', () => !!window.html2canvas, 20000); if (kind === 'pdf') await loadJs('assets/jspdf.umd.min.js?v=65', () => !!(window.jspdf && window.jspdf.jsPDF), 20000); } catch (e) { toast('بارگذاری ابزار ساخت فایل نشد؛ اینترنت را بررسی کنید.'); return false; }
   try { await document.fonts.ready; } catch (e) {}
   const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }); let blob;
   if (kind === 'png') blob = await new Promise(res => cv.toBlob(res, 'image/png'));
@@ -2735,7 +2739,7 @@ function jrView(J) {
   <section class="card jr-dx"><h3>🩺 تشخیص</h3><ul>${D.map(f => `<li class="is-${f.lv}"><span class="jr-dxi">${f.ic}</span><span><b>${esc(f.t)}</b>${f.fix ? `<small>${esc(f.fix)}</small>` : ''}</span></li>`).join('')}</ul></section>
   ${J.profiles.length > 1 ? `<div class="jr-ptabs no-print">${J.profiles.map((p, i) => `<button data-a="jr-prof" data-v="${i}" aria-pressed="${p === P}">${kindIc(p.kind)}<span>${esc(p.place ? p.place.name : p.label)}</span>${p.team ? '<i>تیم</i>' : ''}</button>`).join('')}</div>` : ''}
   <section class="card jr-swc"><h3>🗺️ مسیر در فرایند رسیدیم ${P && P.place ? `<small>${esc(P.place.name)}${P.place.city ? '، ' + esc(P.place.city) : ''}</small>` : ''}</h3>
-    <div class="jr-sw"><div class="jr-lanes"><span></span>${JR_LANES.map(([k, t], i) => `<span class="ln-h l${i}">${i === 0 ? shapeAv(P ? P.id : u.id, 28) + esc(fams[0] || t) : i === 1 ? `<img src="assets/icon.svg?v=64" alt="" width="26" height="26">${t}` : `<span class="jr-stack">${T ? T.members.filter(m => !m.me).slice(0, 3).map(m => shapeAv(m.id, 24)).join('') : '👥'}</span>${t}`}</span>`).join('')}</div>
+    <div class="jr-sw"><div class="jr-lanes"><span></span>${JR_LANES.map(([k, t], i) => `<span class="ln-h l${i}">${i === 0 ? shapeAv(P ? P.id : u.id, 28) + esc(fams[0] || t) : i === 1 ? `<img src="assets/icon.svg?v=65" alt="" width="26" height="26">${t}` : `<span class="jr-stack">${T ? T.members.filter(m => !m.me).slice(0, 3).map(m => shapeAv(m.id, 24)).join('') : '👥'}</span>${t}`}</span>`).join('')}</div>
       <div class="jr-grid" style="--n:${S.length}">${[0, 1, 2].map(l => `<i class="jr-lane l${l}" style="grid-column:${l + 2}"></i>`).join('')}<svg class="jr-wires" aria-hidden="true"></svg>
         ${S.map((s, i) => `<span class="jr-no is-${s.st}" style="grid-row:${i + 1}">${fa(i + 1)}</span><div class="jr-node is-${s.st} l${s.lane}" style="grid-row:${i + 1};grid-column:${s.lane + 2};--d:${i}" data-i="${i}">${i === cur ? `<span class="jr-here">${shapeAv(P ? P.id : u.id, 30)}<em>اینجاست</em></span>` : ''}<b><i>${s.ic}</i>${s.t}</b><small>${esc(s.sub || '')}</small>${s.at ? `<time>${jrAgo(s.at)}</time>` : ''}</div>`).join('')}
       </div></div>
@@ -2884,7 +2888,7 @@ async function notify(title, body, at, ch) {
   if (NATIVE && NP.LocalNotifications) { try { await NP.LocalNotifications.schedule({ notifications: [{ id: at ? Math.floor(at / 1000) % 2e9 : (Date.now() % 2e9) + (nId++), title, body, schedule: at ? { at: new Date(at), allowWhileIdle: true } : undefined, smallIcon: 'ic_stat_residim', sound: null, channelId: ch || 'residim' }] }); } catch (e) {} if (!at) haptic('medium'); return; }
   if (at) return; return notifyWeb(title, body);
 }
-function haptic(k) { try { if (NATIVE && NP.Haptics) NP.Haptics.impact({ style: k === 'heavy' ? 'HEAVY' : k === 'medium' ? 'MEDIUM' : 'LIGHT' }); else if (navigator.vibrate && k && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(k === 'heavy' ? [40, 60, 40] : 18); } catch (e) {} }
+function haptic(k) { try { const HF = MINI && EW() && EW().HapticFeedback; if (HF && HF.impactOccurred) return HF.impactOccurred(k === 'heavy' ? 'heavy' : k === 'medium' ? 'medium' : 'light'); if (NATIVE && NP.Haptics) NP.Haptics.impact({ style: k === 'heavy' ? 'HEAVY' : k === 'medium' ? 'MEDIUM' : 'LIGHT' }); else if (navigator.vibrate && k && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(k === 'heavy' ? [40, 60, 40] : 18); } catch (e) {} }
 /** Web Push from our own server (VAPID). Browser/PWA only; the Android WebView has no PushManager. */
 async function wpSub(force) {
   try { if (NATIVE || !S.token || !CFG.vapid || !('PushManager' in window) || !('serviceWorker' in navigator) || Notification.permission !== 'granted') return false;
@@ -2991,7 +2995,7 @@ async function act(a, el) {
     case 'donate': closeLayer(); return donateSheet();
     case 'dn-amt': ui.dn.amt = +el.dataset.v; $('#dn-v').value = fa(ui.dn.amt); $$('[data-a="dn-amt"]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === ui.dn.amt)); snd('tap'); return;
     case 'dn-pay': { const amt = +en($('#dn-v').value).replace(/\D/g, ''); if (amt < 10000) return toast('کمترین مبلغ ۱۰ هزار تومان است.'); el.disabled = true; el.textContent = 'در حال رفتن به درگاه…';
-      try { const r = await api('pay_start', { amount: amt, name: $('#dn-n').value, mobile: S.phone || '' }); location.href = r.url; } catch (e) { el.disabled = false; el.textContent = 'پرداخت امن با درگاه بانکی'; fail(e); } return; }
+      try { const r = await api('pay_start', { amount: amt, name: $('#dn-n').value, mobile: S.phone || '' }); goPay(r.url); } catch (e) { el.disabled = false; el.textContent = 'پرداخت امن با درگاه بانکی'; fail(e); } return; }
     case 'donate-copy': return copyText(CFG.donate.card).then(ok => { snd('ok'); toast(ok ? 'شماره کارت کپی شد؛ دمتان گرم!' : 'کپی نشد؛ از روی صفحه بردارید.'); });
     case 'contact': closeLayer(); return contactSheet();
     case 'support': closeLayer(); return supportSheet();
@@ -3021,6 +3025,11 @@ async function act(a, el) {
     case 'lg-send': case 'lg-call': case 'lg-bale': { const ph = normPhone($('#lg-ph').value); if (!ph) return toast('شماره را درست بنویسید؛ مثلاً ۰۹۱۲۱۲۳۴۵۶۷.'); try { const r = await api('otp_send', { phone: ph, channel: a === 'lg-call' ? 'call' : a === 'lg-bale' ? 'bale' : 'sms' }); ui.lg = { ph, dev: r.dev_code }; loginSheet(); if (a === 'lg-send') setTimeout(() => otpAuto('#lg-otp'), 300); } catch (e) { toast(e.code === 'sms' ? `پیامک نرسید (کد ${fa(e.pcode || 0)})؛ تماس صوتی را امتحان کنید.` : e.message); } return; }
     case 'lg-verify': { try { const wasGuest = S.token && !S.phone; const r = await api('otp_verify', { phone: ui.lg.ph, code: en($('#lg-otp').value) }); S.token = r.token; S.phone = r.phone; ui.lg = null; persist(); await refreshMe(); closeLayer(); if (ui.famCode) return famJoin(ui.famCode); if (wasGuest) { toast('شماره تأیید شد ✓'); return setActive(S.active && P.find(x => x.id === S.active) ? S.active : (P[0] || {}).id, { noWizard: true }); } if (P.length) setActive(P[0].id); else { render(true); toast('خوش آمدید! حالا اولین مسیر را بسازید.'); } } catch (e) { fail(e); } return; }
     case 'logout': try { await api('logout'); } catch (e) {} S.token = null; S.phone = null; S.active = null; P = []; persist(); closeLayer(); applyAccent(); render(true); return toast('از حساب خارج شدید.');
+    case 'dense': { S.dense = el.dataset.v || 'auto'; persist(); window.rsDense && window.rsDense(); $$('[data-a="dense"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.dense))); haptic('light'); return toast(S.dense === 'auto' ? 'اندازه خودکار شد؛ روی صفحه‌ی کوچک فشرده می‌شود.' : S.dense === 'compact' ? 'نمایش فشرده شد.' : 'نمایش راحت و جادار شد.'); }
+    case 'mini-out': return miniOpenOutside();
+    case 'tell': { const t = `سلام! «رسیدیم» را ببینید: خانواده‌های هم‌مسیرِ مدرسه و محل کار را پیدا می‌کند تا بچه‌ها را نوبتی ببریم و بیاوریم؛ دختر با دختر، پسر با پسر، با حساب شفاف و رایگان.\n${SITE}/`;
+      if (navigator.share && !MINI) { try { await navigator.share({ text: t, title: 'رسیدیم' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      const ok = await copyText(t); return toast(ok ? 'متن معرفی کپی شد؛ در گروه خانواده یا مدرسه بچسبانید.' : t); }
     case 'theme': { const d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = d; S.theme = d; persist(); $$('[data-a="theme"]').forEach(b => { b.innerHTML = ic(d === 'dark' ? 'sun' : 'moon'); }); if ($('#peermap-slot')) mountPeerMap(); return; }
     case 'filter': ui.filter = el.dataset.v; PM.key = ''; return renderMain();
     case 'star': { const L = starsOf(), id = el.dataset.id, i = L.indexOf(id); if (i >= 0) L.splice(i, 1); else { L.push(id); snd('tap'); toast('نشان شد؛ از «★ نشان‌شده‌ها» دوباره پیدایش می‌کنید.'); } persist(); PM.key = '';
@@ -3076,7 +3085,7 @@ async function act(a, el) {
     case 'team-pay': closeLayer(); return teamPaySheet();
     case 'tplan': ui.tplan = el.dataset.v; return teamPaySheet();
     case 'tpay': { const p = active(); if (!$('#tp-a') || !$('#tp-a').checked) return toast('اول شرایط خرید را بپذیرید.'); el.disabled = true;
-      try { const r = await api('pay_start', { plan: ui.tplan, profile_id: p.id, agree: 1 }); if (!/^https:\/\/([a-z0-9.-]+\.(zarinpal\.com|shaparak\.ir|payping\.ir)|residim\.ir\/app\/api\/pay\.php)/i.test(r.url)) throw new Error('نشانی درگاه نامعتبر است.'); toast(['می‌رویم درگاه بانک؛ رمز دوم را آرام بزنید، کسی عجله ندارد 🙂', 'دارید به درگاه بانک می‌روید؛ قول می‌دهیم برگردانیمتان ↩️', 'تا درگاه بانک یک قدم؛ کارت آماده؟ 💳'][Date.now() % 3]); setTimeout(() => { location.href = r.url; }, 700); } catch (e) { el.disabled = false; fail(e); } return; }
+      try { const r = await api('pay_start', { plan: ui.tplan, profile_id: p.id, agree: 1 }); if (!/^https:\/\/([a-z0-9.-]+\.(zarinpal\.com|shaparak\.ir|payping\.ir)|residim\.ir\/app\/api\/pay\.php)/i.test(r.url)) throw new Error('نشانی درگاه نامعتبر است.'); toast(['می‌رویم درگاه بانک؛ رمز دوم را آرام بزنید، کسی عجله ندارد 🙂', 'دارید به درگاه بانک می‌روید؛ قول می‌دهیم برگردانیمتان ↩️', 'تا درگاه بانک یک قدم؛ کارت آماده؟ 💳'][Date.now() % 3]); if (MINI) goPay(r.url); else setTimeout(() => { location.href = r.url; }, 700); } catch (e) { el.disabled = false; fail(e); } return; }
     case 'sub-want': try { await api('sub_interest', { reason: el.dataset.v || '' }); } catch (e) {} closeLayer(); snd('ok'); return toast('ثبت شد؛ به محض باز شدن پرداخت آنلاین خبرتان می‌کنیم.');
     case 'pw-free': closeLayer(); if (ui.wiz) { ui.wiz.d.role = 'drive'; ui.wiz.d.free_ride = true; const st = wizSteps(ui.wiz); ui.wiz.step = Math.max(0, st.findIndex(x => x.key === 'role')); wizRender(); toast('«رایگان می‌برم» را زدیم؛ با «ادامه» جلو بروید.'); } return;
     case 'radio-vote': if (S.radioVoted) return; try { const r = await api('radio_vote'); CFG.radio_votes = r.votes; S.radioVoted = 1; persist(); toast('ممنون! صدای شما شمرده شد.'); return radioSheet(); } catch (e) { return fail(e); }
@@ -3202,7 +3211,7 @@ async function act(a, el) {
       ui.caption = t; return act('share-app', { dataset: { v: 'eitaa' } }); }
     case 'lv-hear': { const on = el.checked; try { await api('leave_pref', { profile_id: ui.lv.pid, on: on ? 1 : 0 }); ui.lv.hear = on; toast(on ? 'خبرِ هم‌مسیرهای نزدیک روشن شد.' : 'دیگر خبرِ رفتنِ دیگران برایتان نمی‌آید.'); } catch (e) { el.checked = !on; fail(e); } return; }
     case 'lv-buy': { if (!$('#lvp-ok').checked) return toast('اول شرایط خرید را بپذیرید.'); el.disabled = true;
-      try { const r = await api('pay_start', { plan: 'lv', qty: +el.dataset.v, agree: 1, mobile: S.phone || '' }); if (!/^https:\/\/([a-z0-9.-]+\.(zarinpal\.com|shaparak\.ir|payping\.ir)|residim\.ir\/app\/api\/pay\.php)/i.test(r.url)) throw new Error('نشانی درگاه نامعتبر است.'); toast(['می‌رویم درگاه بانک؛ رمز دوم را آرام بزنید، کسی عجله ندارد 🙂', 'دارید به درگاه بانک می‌روید؛ قول می‌دهیم برگردانیمتان ↩️', 'تا درگاه بانک یک قدم؛ کارت آماده؟ 💳'][Date.now() % 3]); setTimeout(() => { location.href = r.url; }, 700); } catch (e) { el.disabled = false; fail(e); } return; }
+      try { const r = await api('pay_start', { plan: 'lv', qty: +el.dataset.v, agree: 1, mobile: S.phone || '' }); if (!/^https:\/\/([a-z0-9.-]+\.(zarinpal\.com|shaparak\.ir|payping\.ir)|residim\.ir\/app\/api\/pay\.php)/i.test(r.url)) throw new Error('نشانی درگاه نامعتبر است.'); toast(['می‌رویم درگاه بانک؛ رمز دوم را آرام بزنید، کسی عجله ندارد 🙂', 'دارید به درگاه بانک می‌روید؛ قول می‌دهیم برگردانیمتان ↩️', 'تا درگاه بانک یک قدم؛ کارت آماده؟ 💳'][Date.now() % 3]); if (MINI) goPay(r.url); else setTimeout(() => { location.href = r.url; }, 700); } catch (e) { el.disabled = false; fail(e); } return; }
     case 'mi-g': { if (ui.mi.locked) return; ui.mi.g = el.dataset.v; $$('[data-a="mi-g"]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
     case 'mi-rel': { ui.mi.rel = ui.mi.rel === el.dataset.v ? '' : el.dataset.v; $$('[data-a="mi-rel"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.mi.rel)); { const rt = $('#mi-rt'); if (rt) { rt.hidden = ui.mi.rel !== 'other'; if (!rt.hidden) $('#mi-rel_t').focus(); } } if (ui.mi.rel && REL[ui.mi.rel] && !ui.mi.locked && !ui.mi.g) { ui.mi.g = REL[ui.mi.rel][1]; $$('[data-a="mi-g"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ui.mi.g)); } return; }
     case 'bug': return sheet('چه چیزی درست کار نکرد؟', `<p class="small muted">یک یا دو جمله کافی است. نسخه و صفحه خودکار پیوست می‌شود؛ شماره و اطلاعات شخصی ننویسید.</p><textarea class="go-in" id="bug-t" rows="4" maxlength="1500" placeholder="مثلاً: دکمه‌ی «خبر بده» را زدم و چیزی نشد"></textarea><button class="go-cta" data-a="bug-send">فرستادن</button>`);
@@ -3802,6 +3811,22 @@ addEventListener('popstate', e => {
   if (Date.now() - NAV.armed < 2500) return history.back();
   NAV.armed = Date.now(); toast('برای خروج از رسیدیم، یک بار دیگر «بازگشت» را بزنید.'); try { history.pushState({ rsTop: 1 }, ''); } catch (er) {}
 });
+
+/* ═════════ v65: Eitaa mini app (برنامک ایتا) ═════════
+   Entered via the registered address https://residim.ir/?mini=eitaa (index.html sets data-mini and loads Eitaa's official SDK).
+   We never ask Eitaa for the phone number: sign-in stays «ادامه بدون شماره» or the normal SMS code typed by hand.
+   Inside the mini app: the host's back button drives our back stack, haptics go through Eitaa, bank gateways open outside (Eitaa's rule),
+   and the menu offers «باز کردن در مرورگر» for live location and notifications — nothing is forced. */
+function goPay(url) { const W = MINI && EW(); if (W && W.openLink) { try { W.openLink(url); return; } catch (e) {} } location.href = url; }
+function miniOpenOutside() { const u = SITE + '/?inapp=0'; const W = EW(); if (W && W.openLink) { try { W.openLink(u); return; } catch (e) {} } copyText(u).then(ok => toast(ok ? 'لینک کپی شد؛ در مرورگر گوشی بچسبانید.' : u)); }
+function miniInit() { const W = EW(); if (!W || miniInit.done) return; miniInit.done = 1;
+  try { W.ready && W.ready(); W.expand && W.expand(); } catch (e) {}
+  const B = W.BackButton; if (!B) return;
+  try { B.onClick(() => { if (!appBack()) { try { W.close && W.close(); } catch (e) {} } }); } catch (e) {}
+  let shown = null; setInterval(() => { const deep = !!(($('#layer') && $('#layer').innerHTML.trim()) || ui.wiz || ui.inDrawer || $('.chatx') || $('#go-root .go') || NAV.stack.length);
+    if (deep !== shown) { shown = deep; try { deep ? B.show() : B.hide(); } catch (e) {} } }, 600); }
+if (MINI) { if (EW()) setTimeout(miniInit, 0); addEventListener('rs-mini', miniInit); }
+const miniCard = () => MINI ? `<div class="mini-b">${ic('spark')}<span class="grow"><b>رسیدیم در ایتا</b><small>همه‌چیز همین‌جا کار می‌کند؛ برای موقعیت زنده و اعلانِ «دم در است» در مرورگر گوشی هم باز کنید.</small></span><button class="btn sm line" data-a="mini-out">باز کردن در مرورگر</button></div>` : '';
 
 /* ═════════ boot ═════════ */
 const BASE = location.pathname.replace(/[^/]*$/, '').replace(/\/[A-Z2-9]{8}\/?$/, '/');
