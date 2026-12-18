@@ -1,5 +1,5 @@
-const CACHE='residim-65-v1';
-const SHELL=['./','index.html','manifest.webmanifest','radio.json','assets/app.css?v=65','assets/app.js?v=65','assets/map-style.json?v=65','assets/map-style-dark.json?v=65','assets/qrcode.js?v=65','assets/inapp.js?v=65','assets/maplibre-gl.css','assets/icon.svg?v=65','assets/mapbg.svg?v=65','assets/snd/door.mp3?v=65','assets/snd/arrived.mp3?v=65','assets/snd/urgent.mp3?v=65','assets/icon-192.png','assets/icon-512.png','assets/vazirmatn.woff2'];
+const CACHE='residim-66-v1';
+const SHELL=['./','index.html','manifest.webmanifest','radio.json','assets/app.css?v=66','assets/app.js?v=66','assets/map-style.json?v=66','assets/map-style-dark.json?v=66','assets/qrcode.js?v=66','assets/inapp.js?v=66','assets/maplibre-gl.css','assets/icon.svg?v=66','assets/mapbg.svg?v=66','assets/snd/door.mp3?v=66','assets/snd/arrived.mp3?v=66','assets/snd/urgent.mp3?v=66','assets/icon-192.png','assets/icon-512.png','assets/vazirmatn.woff2'];
 const SCOPE=new URL('./',self.registration.scope).pathname;
 const TILES='residim-tiles-v1',MAX=900,AGE=14*864e5;
 const MAPS=/(^|\.)(openfreemap\.org|neshan\.org)$/;

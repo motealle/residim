@@ -23,19 +23,19 @@
 <meta property="og:url" content="https://residim.ir/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
-<link rel="icon" href="assets/icon.svg?v=65" type="image/svg+xml">
+<link rel="icon" href="assets/icon.svg?v=66" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/app.css?v=65">
+<link rel="stylesheet" href="assets/app.css?v=66">
 <script>try{var S0=JSON.parse(localStorage.getItem('residim-06')||'{}'),t=S0.theme;if(S0.aud==='org'){document.documentElement.dataset.aud='org';if(S0.adult)document.documentElement.dataset.adult=S0.adult}document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <script>/* v65 density: auto-compact on small, short or sideways phones; the menu can pin it */
 (function(){var D=document.documentElement;function pick(){var m='auto';try{m=(JSON.parse(localStorage.getItem('residim-06')||'{}').dense)||'auto'}catch(e){}var w=innerWidth,h=innerHeight,c=m==='compact'||(m!=='comfy'&&(w<=380||h<=700&&w<760||(w>h&&h<=500)));D.dataset.dense=c?'compact':'comfy';D.dataset.denseMode=m}window.rsDense=pick;pick();var t;addEventListener('resize',function(){clearTimeout(t);t=setTimeout(pick,120)});addEventListener('orientationchange',function(){setTimeout(pick,250)})})();
 /* v65 messenger mini app (ایتا): the registered address carries ?mini=eitaa; remembered for this tab so in-app navigation keeps it */
 (function(){try{var q=/[?&]mini=eitaa\b/.test(location.search)||/tgWebApp/.test(location.hash);if(q)sessionStorage.setItem('rs-mini','eitaa');if(sessionStorage.getItem('rs-mini')==='eitaa'){document.documentElement.dataset.mini='eitaa';var s=document.createElement('script');s.src='https://developer.eitaa.com/eitaa-web-app.js';s.async=true;s.onload=function(){window.dispatchEvent(new Event('rs-mini'))};document.head.appendChild(s)}}catch(e){}})();</script>
-<script src="assets/inapp.js?v=65"></script>
-<script src="assets/qrcode.js?v=65" defer></script>
-<script src="assets/app.js?v=65" defer></script>
+<script src="assets/inapp.js?v=66"></script>
+<script src="assets/qrcode.js?v=66" defer></script>
+<script src="assets/app.js?v=66" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -199,11 +199,11 @@
   <main id="main" tabindex="-1"><section class="card seo-pre"><h1>رسیدیم؛ سرویس مشارکتی والدین و هم‌مسیرها</h1><p>هم‌مسیرهای نزدیکِ مدرسه، مهد، آموزشگاه، محل کار و دانشگاه را روی نقشه پیدا کنید. تیم شوید و نوبتی ببرید و بیاورید. نوبت‌ها روشن، حساب منصفانه، نشانیِ خانه فقط داخل تیم. ثبت‌نام و تیم‌سازی رایگان است.</p><ul><li><a href="/ads/">آگهی‌های هم‌مسیری و همسفرِ بین‌شهری</a></li><li><a href="stories/">قصه‌های هم‌مسیری</a></li><li><a href="schools/">رسیدیم برای مدارس</a></li><li><a href="pricing/">تعرفه‌ها</a></li></ul></section></main>
   <footer id="trust" class="trust"><div class="enamad"><a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8397760&Code=uM0AtcFJO2slRGvAtQfWscsNXK1p63kG'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8397760&Code=uM0AtcFJO2slRGvAtQfWscsNXK1p63kG' alt='' style='cursor:pointer' code='uM0AtcFJO2slRGvAtQfWscsNXK1p63kG'></a></div><p class="small muted">رسیدیم – آشنایی خانواده‌های هم‌مسیر؛ اپ حمل‌ونقل نیست – <button class="link" data-a="about">درباره‌ی ما</button> – <a href="pricing/">تعرفه‌ها و خرید</a> – <a href="stories/">قصه‌های هم‌مسیری</a> – <a href="/ads/">آگهی‌های هم‌مسیری</a> – <a href="schools/">مدارس</a></p></footer>
   <nav class="dock hide" id="dock" aria-label="منوی اصلی">
+    <button data-a="hub" class="dk-home" aria-label="خانه: همه‌ی سرویس‌های رسیدیم"><svg class="i"><use href="#i-home"/></svg><span>خانه</span></button>
     <button data-tab="peers"><svg class="i"><use href="#i-map"/></svg><span>هم‌مسیرها</span></button>
-    <button data-tab="team"><svg class="i"><use href="#i-team"/></svg><span>تیم ما</span></button>
     <button data-a="go-open" class="dk-go" aria-label="دارم می‌روم: یک تپ و هم‌مسیرها خبر می‌شوند"><span class="dk-gob"><svg class="i"><use href="#i-now"/></svg></span><span>دارم می‌روم</span></button>
+    <button data-tab="team"><svg class="i"><use href="#i-team"/></svg><span>تیم ما</span></button>
     <button data-tab="money"><svg class="i"><use href="#i-money"/></svg><span>حساب</span></button>
-    <button data-a="my-info" class="dk-me"><svg class="i"><use href="#i-user"/></svg><span>من</span></button>
   </nav>
 </div>
 <div id="layer"></div>

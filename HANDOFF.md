@@ -1,6 +1,6 @@
 # رسیدیم — تحویل (Handoff)
 
-> آخرین به‌روزرسانی: ۲۰۲۶/۱۲/۰۷ · نسخه‌ی جاری: **۶۵** (ریشه‌ی سایت و `/t/65`) · حالت فشرده: `html[data-dense]` · برنامک ایتا: docs/EITAA-MINIAPP.md · آگهی‌ها: `/ads/` و `/sitemap.xml` (server-rendered: `app/api/ads.php`، منطق: `app/api/r6x.php`) · قصه‌ها: `/stories/` (پرچم `stories`؛ فیلم و صدا: `scripts/video/`) · پیچ دک پنهان: `/pd/` · مدل درآمد: اشتراک تیم (docs/BUSINESS-MODEL.md، بخش ۲۰۲۶/۱۱/۰۲) · تعرفه و خرید: `/pricing/` · درگاه: زرین‌پال، پی‌پینگ یا سپ (docs/design/TEST-30-UX.md) · ویدیوی مدارس: docs/video/ · مدارس: docs/SCHOOLS.md · سازمان‌ها (پنهان): docs/B2B.md · اپ: `residim.ir/app/residim.apk` · ریسک‌ها: docs/RISKS.md · اپ اندروید: `residim.ir/app/residim.apk`
+> آخرین به‌روزرسانی: ۲۰۲۶/۱۲/۱۸ · نسخه‌ی جاری: **۶۶** (ریشه‌ی سایت و `/t/66`) · صفحه‌ی اول = صفحه‌ی خدمات سفید (`hub()`) · «کی می‌رسیم»: `arrOpen()`، فقط روی گوشی (`S.arr`) · حالت فشرده: `html[data-dense]` · برنامک ایتا: docs/EITAA-MINIAPP.md · آگهی‌ها: `/ads/` و `/sitemap.xml` (server-rendered: `app/api/ads.php`، منطق: `app/api/r6x.php`) · قصه‌ها: `/stories/` (پرچم `stories`؛ فیلم و صدا: `scripts/video/`) · پیچ دک پنهان: `/pd/` · مدل درآمد: اشتراک تیم (docs/BUSINESS-MODEL.md، بخش ۲۰۲۶/۱۱/۰۲) · تعرفه و خرید: `/pricing/` · درگاه: زرین‌پال، پی‌پینگ یا سپ (docs/design/TEST-30-UX.md) · ویدیوی مدارس: docs/video/ · مدارس: docs/SCHOOLS.md · سازمان‌ها (پنهان): docs/B2B.md · اپ: `residim.ir/app/residim.apk` · ریسک‌ها: docs/RISKS.md · اپ اندروید: `residim.ir/app/residim.apk`
 
 ## رسیدیم چیست
 PWA فارسی و RTL برای سرویس مشارکتی رفت‌وآمد: خانواده‌های هم‌محله‌ی یک مدرسه (و مهد، آموزشگاه، باشگاه، محل کار، دانشگاه، و «مسیرک سفر» از ایستگاه/فرودگاه/ترمینال) هم‌دیگر را روی نقشه پیدا می‌کنند، تیم می‌شوند، نوبتی می‌برند و می‌آورند و حساب شفاف دارند. ارزش اصلی حول **مدرسه** است.
@@ -22,6 +22,13 @@ PWA فارسی و RTL برای سرویس مشارکتی رفت‌وآمد: خا
 2. QA با Playwright (عرض ۳۹۰ و ۱۴۴۰): بدون خطای کنسول، بدون اسکرول افقی، سناریوهای اصلی.
 3. انتشار: کپی به `landing/` (+ `<base href="/">`)، و `design_lab.py` برای `/t/NN` (فهرست `/t/` خودکار).
 4. سند تست در `docs/design/TEST-NN-UX.md`، به‌روزرسانی این فایل و `BACKLOG.md`، commit و push، بررسی هر دو Workflow.
+
+## تازه‌های نسخه‌ی ۶۶ (جزئیات: docs/design/TEST-66-UX.md)
+- **صفحه‌ی خدمات سوپراپی:** `hub()` جای `home()` را گرفت (تابع قدیمی هنوز در فایل هست ولی صدا زده نمی‌شود). کاشی‌ها در `hubTiles()`، وضعیت هر کاشی در `hubState()`. کاربر واردشده با دکمه‌ی «خانه» در نوار پایین (`data-a="hub"`، `ui.hub`، `S.hubLast`) به آن می‌رسد.
+- **دالان ۵ گامی:** `inSteps()` = سلام، g، name، loc، done. پایان آن `introFinish()` است که `S.basic` را می‌سازد و صفحه‌ی خدمات را باز می‌کند. گام‌های قدیمی (`inStepsOld`، `introSetup`) دیگر استفاده نمی‌شوند.
+- **ویزارد بی‌تکرار:** `basicFill()` و `wizSkips()` در `wizOpen`؛ `w.skip` در `wizSteps` فیلتر می‌شود. `basicSync()` بعد از ورود، نام و خانه را به `my_info` می‌دهد (فقط اگر خالی باشد).
+- **کی می‌رسیم + کارهای سر راه:** `arrOpen/arrRender/arrAct`، موتور موقعیت `arrSync` (اپ: BackgroundGeolocation، وب: watchPosition + Wake Lock)، هشدار `arrRing`، یادآوری کار `arrErrand`. هیچ API تازه‌ای ندارد.
+- **تور:** `.tour-blur` (محو کردن بقیه‌ی صفحه)، آوردن ایستگاه بیرون از دید به وسط، نقطه‌های پیشرفت. `hubTour()` و `arrTourSteps()`.
 
 ## تازه‌های نسخه‌ی ۶۵ (جزئیات: docs/design/TEST-65-UX.md)
 - **حالت فشرده‌ی سراسری:** پیش از اولین نمایش، اسکریپت درون `index.html` روی `html` مقدار `data-dense="compact|comfy"` را می‌گذارد. شرط فشرده: عرض ≤۳۸۰، یا ارتفاع ≤۷۰۰ روی گوشی، یا گوشی افقی با ارتفاع ≤۵۰۰. کاربر در منو ← تنظیمات ← «اندازه‌ی نمایش» می‌تواند «خودکار»، «فشرده» یا «راحت» را انتخاب کند (`S.dense`). قاعده‌های CSS فقط زیر `:root[data-dense="compact"]` نوشته می‌شوند؛ هیچ قابلیتی پنهان نمی‌شود، فقط تزئین.

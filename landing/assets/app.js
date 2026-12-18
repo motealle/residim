@@ -117,7 +117,7 @@ const SND = { ctx: null };
 const SND_FILE = { tune: 'tune', arrive: 'arrived', done: 'done', door: 'door', urgent: 'urgent', boarded: 'boarded', start: 'start', invite: 'invite', team: 'team', remind: 'remind', msg: 'msg' };
 const SND_ALT = { tune: 'done', door: 'honk', urgent: 'honk', boarded: 'step', start: 'whoosh', invite: 'ok', team: 'done', remind: 'ok', msg: 'tap' };
 function sndLoad(name) { const c = SND.ctx; if (!c) return; SND.buf = SND.buf || {}; if (SND.buf[name] !== undefined) return; SND.buf[name] = null;
-  fetch('assets/snd/' + name + '.mp3?v=65').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => c.decodeAudioData(a)).then(b => { SND.buf[name] = b; }).catch(() => { SND.buf[name] = false; }); }
+  fetch('assets/snd/' + name + '.mp3?v=66').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => c.decodeAudioData(a)).then(b => { SND.buf[name] = b; }).catch(() => { SND.buf[name] = false; }); }
 function snd(kind) {
   if (S.sound !== false && SND_FILE[kind]) { try { if (!SND.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) SND.ctx = new AC(); }
     const c = SND.ctx; if (c) { if (c.state === 'suspended') c.resume(); const nm = SND_FILE[kind]; sndLoad(nm); Object.values(SND_FILE).forEach(sndLoad); const b = SND.buf[nm];
@@ -234,7 +234,7 @@ async function refreshMe() {
   try { const r = await api('me'); P = r.profiles; S.phone = r.phone; ME.premium_until = +r.premium_until || 0; ME.premium_bank = +r.premium_bank || 0; ME.host = r.host || null; ME.staff = r.staff || []; ME.info = r.info || null; persist(); } catch (e) { if (e.code !== 'net') P = []; }
 }
 function setActive(id, opts = {}) {
-  S.active = id; persist();
+  S.active = id; ui.hub = 0; S.hubLast = 0; persist();
   ui.cand = null; ui.team = null; ui.hist = null; ui.inbox = null; ui.slot = null; ui.calOff = 0; ui.calM = 0;
   const p = active();
   ui.tab = p && p.team ? 'team' : 'peers';
@@ -279,7 +279,7 @@ async function mapLib() {
     }
     await loadCss('assets/maplibre-gl.css');
     await loadJs('assets/maplibre-gl.js', () => !!window.maplibregl, 12000);
-    try { const pr = window.maplibregl.setRTLTextPlugin(new URL('assets/rtl-text.js?v=65', location.href).href, true); if (pr && pr.catch) pr.catch(() => { MapKit.noRtl = true; }); } catch (e) { MapKit.noRtl = true; }
+    try { const pr = window.maplibregl.setRTLTextPlugin(new URL('assets/rtl-text.js?v=66', location.href).href, true); if (pr && pr.catch) pr.catch(() => { MapKit.noRtl = true; }); } catch (e) { MapKit.noRtl = true; }
     return (MapKit.lib = { name: 'libre', G: window.maplibregl });
   })();
   try { return await MapKit.loading; } catch (e) { MapKit.failed = true; MapKit.loading = null; throw e; }
@@ -288,7 +288,7 @@ async function makeMap(el, center, zoom) {
   const L = await mapLib();
   let map;
   if (L.name === 'neshan') map = new L.G.Map({ mapType: (isDark() && L.G.Map.mapTypes.neshanVectorNight) || L.G.Map.mapTypes.neshanVector, container: el, zoom, pitch: 0, center: [center[1], center[0]], minZoom: 4, maxZoom: 19, trackResize: true, mapKey: CFG.web_key, poi: false, traffic: false, mapTypeControllerOptions: { show: false } });
-  else map = new L.G.Map({ container: el, style: isDark() ? 'assets/map-style-dark.json?v=65' : 'assets/map-style.json?v=65', center: [center[1], center[0]], zoom, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+  else map = new L.G.Map({ container: el, style: isDark() ? 'assets/map-style-dark.json?v=66' : 'assets/map-style.json?v=66', center: [center[1], center[0]], zoom, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
   await new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error('map-timeout')), 10000);
     map.on('load', () => { clearTimeout(t); res(); });
@@ -986,10 +986,10 @@ function moneyTab(p) {
 function renderTop() {
   const p = active();
   let t;
-  if (ui.admin) t = `<img src="assets/icon.svg?v=65" alt=""><span><b>پیشخوان مدیریت</b><small>رسیدیم</small></span>`;
-  else if (p) { const c = profColor(p); t = `<span class="kind-ic" style="--kc:${c.c};--ki:${c.i}">${ic(KINDS[p.kind] ? KINDS[p.kind].ic : 'dots', '')}</span><span class="grow tt" style="min-width:0"><span class="tt-r"><b class="mqw"><span>${esc(p.label)}</span></b><span class="pchip">${ic('down', '')}</span></span><small class="mqw"><span>${p.team ? esc(teamName(p.team)) + ' – ' : ''}${esc(placeName(p) || 'مکان انتخاب نشده')}</span></small></span>`; }
-  else t = `<img src="assets/icon.svg?v=65" alt=""><span><b>رسیدیم</b><small>${orgAud() ? 'هم‌مسیرِ همکار و همسایه' : 'سرویس مشارکتی والدین'}</small></span>`;
-  $('#title').innerHTML = t; requestAnimationFrame(() => mqFit($('#title'))); $('#title').dataset.a = p && !ui.admin ? 'switcher' : '';
+  if (ui.admin) t = `<img src="assets/icon.svg?v=66" alt=""><span><b>پیشخوان مدیریت</b><small>رسیدیم</small></span>`;
+  else if (p && !ui.hub) { const c = profColor(p); t = `<span class="kind-ic" style="--kc:${c.c};--ki:${c.i}">${ic(KINDS[p.kind] ? KINDS[p.kind].ic : 'dots', '')}</span><span class="grow tt" style="min-width:0"><span class="tt-r"><b class="mqw"><span>${esc(p.label)}</span></b><span class="pchip">${ic('down', '')}</span></span><small class="mqw"><span>${p.team ? esc(teamName(p.team)) + ' – ' : ''}${esc(placeName(p) || 'مکان انتخاب نشده')}</span></small></span>`; }
+  else t = `<img src="assets/icon.svg?v=66" alt=""><span><b>رسیدیم</b><small>${orgAud() ? 'هم‌مسیرِ همکار و همسایه' : 'سرویس مشارکتی والدین'}</small></span>`;
+  $('#title').innerHTML = t; requestAnimationFrame(() => mqFit($('#title'))); $('#title').dataset.a = p && !ui.admin && !ui.hub ? 'switcher' : '';
   $('#title').setAttribute('role', p ? 'button' : ''); $('#title').tabIndex = p ? 0 : -1;
   paintBell();
 }
@@ -997,7 +997,7 @@ function paintBell() { const n = ui.inbox ? ui.inbox.invites.length + ui.inbox.u
 function renderMain(anim) {
   const main = $('#main'), p = active(), dock = $('#dock'), keepY = !anim ? scrollY : null;
   document.body.classList.toggle('scene-org', sceneOrg()); { const cb = $('#chatbtn'); if (cb) cb.hidden = !(p && p.team); }
-  if (S.token && p && p.complete && !(S.tours || {}).home && !isDesk()) setTimeout(homeTour, 1800);
+  if (S.token && p && p.complete && !ui.hub && !(S.tours || {}).home && !isDesk()) setTimeout(homeTour, 1800);
   if (S.go && goAllowed()) { if (!$('#go-root .go')) setTimeout(goOpen, 0); else if (GO.st === 'pick' || !goProf()) { goPaint(); goMarks(); } } else setTimeout(goSuggest, 1200);
   // background refreshes rebuild #main: hold its height while it is replaced and keep the reader where they were
   if (keepY != null && main) { main.style.minHeight = main.offsetHeight + 'px'; requestAnimationFrame(() => { if (Math.abs(scrollY - keepY) > 4) scrollTo(0, keepY); requestAnimationFrame(() => { main.style.minHeight = ''; if (Math.abs(scrollY - keepY) > 4) scrollTo(0, keepY); }); }); }
@@ -1006,17 +1006,19 @@ function renderMain(anim) {
   if (ui.amb && !ui.admin) { main.innerHTML = '<p class="muted" style="text-align:center;padding:40px">در حال بارگذاری…</p>'; dock.classList.add('hide'); ambView(); return; }
   if (ui.admin) html = adminView();
   else if (ui.linkPlace && !(p && p.place && p.place.id === ui.linkPlace.id)) html = placeLanding(ui.linkPlace);
-  else if (!p) html = home();
+  else if (!p || ui.hub) html = hub();
   else if (!p.complete) html = resumeCard(p);
   else { const V = { peers: peersTab, team: teamTab, money: moneyTab }; if (!V[ui.tab] || (isTrip(p) && ui.tab === 'money')) ui.tab = isTrip(p) && ui.tab === 'money' ? 'team' : 'peers'; html = V[ui.tab](p); }
-  if (p && p.complete && !ui.admin && (ui.tab === 'peers' || ui.tab === 'team') && !(ui.linkPlace && !(p.place && p.place.id === ui.linkPlace.id))) html = xCards(p) + html;
-  main.innerHTML = html; mswSync();
+  if (p && p.complete && !ui.admin && !ui.hub && (ui.tab === 'peers' || ui.tab === 'team') && !(ui.linkPlace && !(p.place && p.place.id === ui.linkPlace.id))) html = xCards(p) + html;
+  main.innerHTML = html; mswSync(); document.body.classList.toggle('hub-on', !ui.admin && html.startsWith('<div class="hub">'));
   if (!ui.gpDone && S.token) { ui.gpDone = 1; const gc = new URLSearchParams(location.search).get('gp'); if (gc) { history.replaceState(null, '', location.pathname); setTimeout(async () => { try { const r = await api('gp_get', { code: gc }); ui.gps = [r.gp, ...((ui.gps || []).filter(x => x.code !== r.gp.code))]; gpSheet(r.gp); } catch (e) { toast(e.message); } }, 400); } }
   if (!ui.qgoDone && S.token) { const q = new URLSearchParams(location.search), g = q.get('go'), pp = active(); if (g && pp && pp.complete) { ui.qgoDone = 1; history.replaceState(null, '', location.pathname); if (g === 'work' || g === 'home') setTimeout(() => goQuick(g, q.get('now') === '1'), 300); } else if (!g) ui.qgoDone = 1; }
-  { const tr = $('#trust'); if (tr) tr.classList.toggle('hide', !!(ui.admin || (p && !ui.linkPlace))); }
+  { const tr = $('#trust'); if (tr) tr.classList.toggle('hide', !!(ui.admin || (p && !ui.linkPlace && !ui.hub))); }
   dock.classList.toggle('hide', !(p && p.complete) || ui.admin || (ui.linkPlace && !(p.place && p.place.id === ui.linkPlace.id)));
   { const mb = dock.querySelector('[data-tab="money"]'); if (mb) mb.classList.toggle('hide', isTrip(p)); }
-  dock.querySelectorAll('[data-tab]').forEach(b => b.dataset.tab === ui.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  dock.querySelectorAll('[data-tab]').forEach(b => b.dataset.tab === ui.tab && !ui.hub ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  { const hb = dock.querySelector('.dk-home'); if (hb) ui.hub ? hb.setAttribute('aria-current', 'page') : hb.removeAttribute('aria-current'); }
+  if (ui.hub || !p) { if (!(S.tours || {}).hub) setTimeout(hubTour, 1600); }
   if (anim) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
   if ($('#peermap-slot')) mountPeerMap();
   slideWatch(); peekWatch(); sceneAnimate(); trustPaint();
@@ -1031,7 +1033,7 @@ async function widgetTap() { if (!NATIVE || !NP.Preferences) return; try { const
 /* v64 who steps out of the car on the next splash: two men, two women (headscarf), two women in chador (religious), or two clerics — from the active route */
 function adultKind() { const p = active(), d = (p && p.data) || {}, I = ME.info || {}, g = d.pg || (ui.intro && ui.intro.a.g) || '', cl = d.job === 'cleric' || I.job === 'cleric', rl = !!d.relig || cl;
   if (!g) return ''; if (g === 'm') return cl ? 'cl' : 'm'; return rl ? 'fc' : 'f'; }
-function render(anim) { try { const au = orgAud() ? 'org' : ''; if ((S.aud || '') !== au) { S.aud = au; persist(); } const ak = adultKind(); if (ak && S.adult !== ak) { S.adult = ak; persist(); } } catch (e) {} widgetSync(); renderTop(); renderMain(anim); renderSide(); paintNotice(); }
+function render(anim) { if (S.token && S.basic && !S.basic.sent) basicSync(); try { const au = orgAud() ? 'org' : ''; if ((S.aud || '') !== au) { S.aud = au; persist(); } const ak = adultKind(); if (ak && S.adult !== ak) { S.adult = ak; persist(); } } catch (e) {} widgetSync(); renderTop(); renderMain(anim); renderSide(); paintNotice(); }
 function paintNotice() { const n = CFG.notice || '', el = $('#notice'); if (!el) return; const show = n && S.noticeHid !== n && !ui.admin; el.classList.toggle('hide', !show); if (show) el.innerHTML = `${ic('bell')}<span class="grow">${esc(n)}</span><button class="icon-btn" data-a="notice-x" aria-label="بستن">${ic('close')}</button>`; }
 function renderSide() {
   const el = $('#side'); if (!el) return; if (!isDesk() || ui.admin) { el.innerHTML = ''; return; }
@@ -1086,7 +1088,7 @@ function drawer(keep) {
   const old = keep && $('.drawer'), st = old ? old.scrollTop : 0;
   const grp = (k, i, t, body) => `<div class="grp"><button class="sec-h" data-a="toggle" data-v="${k}" aria-expanded="${!!ui.open[k]}"><span>${ic(i, 'i')} ${t}</span>${ic('down', 'i chev' + (ui.open[k] ? ' open' : ''))}</button><div class="plist ${ui.open[k] ? '' : 'closed'}" style="max-height:${ui.open[k] ? 700 : 0}px">${body}</div></div>`;
   const html = `
-    <div class="dr-head"><img src="assets/icon.svg?v=65" width="40" height="40" alt=""><div class="dr-title"><b>رسیدیم <span class="beta-t">(آزمایشی)</span></b><small dir="auto">${S.phone ? esc(fa(S.phone.replace(/^(\d{4})\d{3}/, '$1•••'))) : S.token ? 'مهمان – شماره تأیید نشده' : 'هنوز وارد نشده‌اید'}</small></div>${S.token ? `<button class="icon-btn sq" data-a="my-info" aria-label="اطلاعات من" title="اطلاعات من">${ME.info && ME.info.av ? `<img class="fab-av" src="${esc(ME.info.av)}" alt="" draggable="false">` : ic('user')}</button>` : ''}<button class="icon-btn sq" data-a="theme" aria-label="${isDark() ? 'حالت روز' : 'حالت شب'}">${ic(isDark() ? 'sun' : 'moon')}</button><button class="icon-btn sq" data-a="close" aria-label="بستن">${ic('close')}</button></div>
+    <div class="dr-head"><img src="assets/icon.svg?v=66" width="40" height="40" alt=""><div class="dr-title"><b>رسیدیم <span class="beta-t">(آزمایشی)</span></b><small dir="auto">${S.phone ? esc(fa(S.phone.replace(/^(\d{4})\d{3}/, '$1•••'))) : S.token ? 'مهمان – شماره تأیید نشده' : 'هنوز وارد نشده‌اید'}</small></div>${S.token ? `<button class="icon-btn sq" data-a="my-info" aria-label="اطلاعات من" title="اطلاعات من">${ME.info && ME.info.av ? `<img class="fab-av" src="${esc(ME.info.av)}" alt="" draggable="false">` : ic('user')}</button>` : ''}<button class="icon-btn sq" data-a="theme" aria-label="${isDark() ? 'حالت روز' : 'حالت شب'}">${ic(isDark() ? 'sun' : 'moon')}</button><button class="icon-btn sq" data-a="close" aria-label="بستن">${ic('close')}</button></div>
     ${S.token ? `<div class="dr-duo">${goAllowed() ? (S.go ? `<button class="dr-go" data-a="go-exit"><span class="gch-ic">${ic('team')}</span><span class="grow"><b>سرویس ثابت</b><small>هم‌مسیرها، تیم، حساب</small></span></button>` : `<button class="dr-go ${ui.goHot ? 'hot' : ''}" data-a="go-open"><span class="gch-ic">${ic('now')}</span><span class="grow"><b>دارم می‌روم</b><small>${ui.goHot ? 'الان به کارتان می‌آید' : 'نقشه و رفتن با یک تپ'}</small></span></button>`) : ''}<button class="dr-me" data-a="my-info">${ic('user')}<span>اطلاعات من</span></button></div>` : ''}
     <div class="sec-h"><span>مسیرهای من <button class="q-mark" data-a="glossary" aria-label="مسیر یعنی چه؟">؟</button></span><button class="link small" data-a="new-profile">${ic('plus')}تازه</button></div>
     <div class="pgroup">${ps.length ? ps.map(x => `<div class="pwrap ${x.id === S.active ? 'on' : ''}${x.id === S.active && ui.pcol ? ' col' : ''}">${profRow(x)}${!x.complete && !x.shared ? `<button class="pdel" data-a="prof-del" data-id="${x.id}" aria-label="پاک کردن «${esc(x.label)}»">${ic('close')}</button>` : ''}${x.id === S.active ? profPanel(x) : ''}</div>`).join('') : `<button class="p-empty" data-a="new-profile">${ic('plus')}<span><b>اولین مسیر را بسازید</b><small>مدرسه، مهد، محل کار…؛ ۲ دقیقه</small></span></button>`}</div>
@@ -1183,7 +1185,7 @@ async function ambView() {
       <div class="row"><input id="amb-pl" dir="ltr" placeholder="WPXJUG5A" maxlength="8" style="flex:1"><button class="btn ac" data-a="amb-make">ساختن</button></div><div id="amb-out"></div></section>
     <section class="card stack"><h2>ایده‌های سریع</h2><ol class="steps3"><li>پوستر A5 را روی تابلوی اعلانات مدرسه (با اجازه‌ی مدرسه) بچسبانید.</li><li>متن آماده و لینک را در گروه کلاس و کانال مدرسه بگذارید؛ صبح‌های شنبه بهترین زمان است.</li><li>از ۲ خانواده‌ی هم‌محله بخواهید با هم ثبت‌نام کنند؛ تیم زودتر شکل می‌گیرد.</li></ol></section>
     ${A.list.length ? `<section class="card"><h2>ثبت‌شده‌ها</h2><table><tr><th>تاریخ</th><th>مکان</th><th>نوع</th><th>مبلغ</th></tr>${A.list.slice(0, 60).map(x => `<tr><td>${jLabel(new Date(x.created * 1000))}</td><td>${esc(x.place || '—')}</td><td>${x.kind === 'team' ? 'تیم شد' : 'ثبت‌نام'}</td><td>${money(x.amount)}${+x.paid ? ' ✓' : ''}</td></tr>`).join('')}</table></section>` : ''}</div>`;
-  $('#dock').classList.add('hide'); document.body.classList.add('amb-mode'); $('#title').innerHTML = `<img src="assets/icon.svg?v=65" alt=""><span><b>رسیدیم</b><small>صفحه‌ی سفیران</small></span>`;
+  $('#dock').classList.add('hide'); document.body.classList.add('amb-mode'); $('#title').innerHTML = `<img src="assets/icon.svg?v=66" alt=""><span><b>رسیدیم</b><small>صفحه‌ی سفیران</small></span>`;
 }
 function reportHtml(p, T) {
   const H = (ui.hist && ui.hist.trips) || [], done = H.filter(x => x.status === 'done').sort((a, b) => a.date < b.date ? -1 : 1), b = balances(T), now = new Date();
@@ -1217,7 +1219,7 @@ async function saveBlob(blob, name, title, text) {
 }
 /** Render an element (inside #print-root) to a PNG or a paged A4 PDF that never cuts through a row or a line. */
 async function elToFile(el, kind, name, title) {
-  try { await loadJs('assets/html2canvas.min.js?v=65', () => !!window.html2canvas, 20000); if (kind === 'pdf') await loadJs('assets/jspdf.umd.min.js?v=65', () => !!(window.jspdf && window.jspdf.jsPDF), 20000); } catch (e) { toast('بارگذاری ابزار ساخت فایل نشد؛ اینترنت را بررسی کنید.'); return false; }
+  try { await loadJs('assets/html2canvas.min.js?v=66', () => !!window.html2canvas, 20000); if (kind === 'pdf') await loadJs('assets/jspdf.umd.min.js?v=66', () => !!(window.jspdf && window.jspdf.jsPDF), 20000); } catch (e) { toast('بارگذاری ابزار ساخت فایل نشد؛ اینترنت را بررسی کنید.'); return false; }
   try { await document.fonts.ready; } catch (e) {}
   const cv = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }); let blob;
   if (kind === 'png') blob = await new Promise(res => cv.toBlob(res, 'image/png'));
@@ -1445,7 +1447,7 @@ function wizSteps(w) {
         ${w.otpSent ? `<div class="field"><label for="w-otp">کد تأیید</label><input id="w-otp" class="otp" data-w="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${esc(w.otp || '')}"></div>${w.devCode ? `<p class="note">${ic('flask')}سرویس پیامک هنوز فعال نیست؛ کد آزمایشی: <b dir="ltr">${fa(w.devCode)}</b></p>` : `<p class="note">کد را ${w.channel === 'call' ? 'با تماس صوتی گفتیم' : w.channel === 'bale' ? 'در اپ بله فرستادیم' : 'پیامک کردیم'}.</p>`}<div class="row wrap"><button class="link" data-a="w-resend">ارسال دوباره</button>${CFG.flags.sms_direct ? '' : '<button class="link" data-a="w-call">تماس صوتی</button>'}${CFG.flags.otp_bale ? '<button class="link" data-a="w-bale">در بله بفرست</button>' : ''}<button class="link" data-a="w-guest">بدون شماره ادامه می‌دهم</button></div>` : (w.smsFail ? '' : '<button class="link" data-a="w-guest">فعلاً بدون شماره ادامه می‌دهم</button>')}`,
       ok: w => !normPhone(w.phone) ? 'شماره را درست بنویسید؛ مثلاً ۰۹۱۲۱۲۳۴۵۶۷.' : !w.d.contact ? 'روش ارتباط را انتخاب کنید.' : !w.otpSent ? 'otp-send' : (en(w.otp || '').length < 4 ? 'کد را وارد کنید.' : 'otp-verify') }
   ];
-  return all.filter(s => s.show(w));
+  return all.filter(s => s.show(w) && !(w.skip && w.skip.includes(s.key)));
 }
 function tripRole(w) {
   const r = w.d.role, cardOk = !w.d.card || en(w.d.card).replace(/\D/g, '').length === 16;
@@ -1503,13 +1505,15 @@ function wizOpen(p, opts = {}) {
     if (A) { ['family', 'pg', 'rel', 'job', 'relig', 'lat', 'lng', 'hood', 'contact', 'phone_show', 'role', 'seats', 'values'].forEach(k => { if (A[k] != null && A[k] !== '') w.d[k] = JSON.parse(JSON.stringify(A[k])); }); w.prefilled = 1; }
     if (K && ['school', 'kinder', 'institute', 'club'].includes(w.kind)) w.d.kids = K.data.kids.map(k => ({ ...k, id: uid() })); }
   if (fillFromInfo(w)) w.prefilled = w.prefilled || 2;
+  if (!p && w.mode === 'new' && basicFill(w)) w.prefilled = w.prefilled || 3;
   if (wChild(w) && !w.d.kids.length) w.d.kids = [{ id: uid(), first: '', g: '', by: '' }];
   { const g = placeGender(w); if (g === 'f' || g === 'm') w.d.kids.forEach(k => k.g = g); }
-  const steps = wizSteps(w);
-  if (opts.at) w.step = Math.max(0, steps.findIndex(s => s.key === opts.at));
+  wizSkips(w); const steps = wizSteps(w);
+  if (opts.at) { const ai = W_ORDER.indexOf(opts.at); let k = steps.findIndex(s => s.key === opts.at); if (k < 0) k = steps.findIndex(s => W_ORDER.indexOf(s.key) > ai); w.step = Math.max(0, k); }
   else if (w.mode === 'resume' && p) { const mk = missingStep(p); const mi = Math.max(0, steps.findIndex(s => s.key === mk)); w.step = Math.min(steps.length - 1, Math.max(mi, +p.step || 0)); }
   ui.wiz = w; wizRender();
-  if (w.prefilled) toast(w.prefilled === 2 ? 'از «اطلاعات من» پیش‌پر شد؛ فقط مرور کنید.' : 'از مسیر قبلی‌تان پیش‌پر شد: نام، خانه و نقش. فقط مرور کنید.');
+  if ((w.skip || []).length) toast((w.skip.includes('home') ? 'نام و خانه را' : 'نام را') + ' از قبل داریم؛ دوباره نمی‌پرسیم ✨ (در «مرور» عوض می‌شود)');
+  else if (w.prefilled) toast(w.prefilled === 3 ? 'از آشنایی‌مان پیش‌پر شد؛ فقط مرور کنید.' : w.prefilled === 2 ? 'از «اطلاعات من» پیش‌پر شد؛ فقط مرور کنید.' : 'از مسیر قبلی‌تان پیش‌پر شد: نام، خانه و نقش. فقط مرور کنید.');
   if (w.mode === 'resume' && w.step > 0) toast(`از گام ${fa(w.step + 1)} ادامه می‌دهیم؛ پاسخ‌های قبلی سر جایشان است.`);
   if (w.mode === 'review') toast('حالت مرور: با «بعدی» سریع جلو بروید؛ هر تغییری ذخیره می‌شود.');
 }
@@ -2274,14 +2278,18 @@ function goEditAsk(id) { const I = ME.info || {}, x = goDests().find(q => q.id =
     ${x.dir && id !== 'home' ? `<button class="go-row" data-a="go-edit" data-v="prof" data-id="${id}"><i>💼</i><span><b>ویرایش مسیر</b><small>نام مجموعه، ساعت، روزها</small></span></button>` : ''}</div>`); }
 function goDelAsk(id) { const I = ME.info || {}, x = (I.places || []).find(q => q.id === id); if (!x) return;
   sheet('حذف این جا؟', `<div class="stack"><p>«${esc(x.label)}» از جاهای شما و مسیرهای پرتکرارِ مربوط به آن حذف می‌شود.</p><div class="row"><button class="btn line grow" data-a="close">نه</button><button class="btn danger grow" data-a="go-del" data-v="${esc(id)}">${ic('close')}حذف</button></div></div>`); }
+/* v66: the tip never leaves the screen — below, above, or pinned to the bottom over a very tall target */
+const tipAt = r => { const room = 200; return r.bottom + 16 + room < innerHeight ? `top:${r.bottom + 16}px` : r.top - 16 > room ? `bottom:${innerHeight - r.top + 16}px` : 'bottom:16px'; };
 function tour(key, steps) {
   if ($('.tour') || (S.tours || {})[key] || (navigator.webdriver && !window.__tours)) return; let i = 0; const o = document.createElement('div'); o.className = 'tour'; document.body.appendChild(o);
   const end = () => { o.remove(); removeEventListener('resize', show); S.tours = Object.assign({}, S.tours, { [key]: 1 }); persist(); }; o.__end = end;
   /* a stop whose target is hidden, zero-sized or off-screen is skipped — a hole at 0,0 with an unreachable tip was a trap */
   const vis = el => { if (!el || el.closest('[hidden]')) return false; const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && cs.visibility !== 'hidden' && cs.display !== 'none'; };
-  const show = () => { if (!o.isConnected) return; const st = steps[i], el = st && $(st.el); if (!st) return end(); if (!vis(el)) { i++; return show(); } const r = el.getBoundingClientRect(), pad = 8, below = r.top < innerHeight / 2;
-    o.innerHTML = `<div class="tour-hole" style="top:${r.top - pad}px;left:${r.left - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>
-      <div class="tour-tip ${below ? 'b' : 't'}" style="${below ? 'top:' + (r.bottom + 16) : 'bottom:' + (innerHeight - r.top + 16)}px"><b>${st.t}</b><span>${st.d}</span><div><small>${fa(i + 1)} از ${fa(steps.length)}</small><button data-t="skip">رد شدن</button><button data-t="next" class="pri">${i === steps.length - 1 ? 'فهمیدم' : 'بعدی'}</button></div></div>`; };
+  const show = () => { if (!o.isConnected) return; const st = steps[i], el = st && $(st.el); if (!st) return end();
+    if (el && !vis(el) && !st.__sc && !el.closest('[hidden]') && el.getBoundingClientRect().width > 4) { st.__sc = 1; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return setTimeout(show, 420); }
+    if (!vis(el)) { i++; return show(); } const r = el.getBoundingClientRect(), pad = 8, below = r.top < innerHeight / 2;
+    o.innerHTML = `<div class="tour-blur" style="--x:${r.left - pad}px;--y:${r.top - pad}px;--w:${r.width + pad * 2}px;--h:${r.height + pad * 2}px"></div><div class="tour-hole" style="top:${r.top - pad}px;left:${r.left - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>
+      <div class="tour-tip ${below ? 'b' : 't'}" style="${tipAt(r)}"><b>${st.t}</b><span>${st.d}</span><div><small class="tour-dots" aria-label="${fa(i + 1)} از ${fa(steps.length)}">${steps.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'was' : ''}"></i>`).join('')}</small><button data-t="skip">رد شدن</button><button data-t="next" class="pri">${i === steps.length - 1 ? 'فهمیدم' : 'بعدی'}</button></div></div>`; };
   /* a tap anywhere outside the tip also moves on — the overlay must never trap the screen */
   o.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b && e.target.closest('.tour-tip')) return; if (b && b.dataset.t === 'skip') return end(); i++; show(); }); addEventListener('resize', show); show();
 }
@@ -2289,7 +2297,7 @@ function tour(key, steps) {
 const homeTour = () => { if ((S.tours || {}).home || $('#layer').innerHTML.trim() || $('#go-root .go') || ui.wiz || $('.tour')) return; tour('home', [
   { el: '#msw', t: 'دو حالت، یک کلید', d: '«دارم می‌روم»: همین لحظه راه می‌افتید و همکاران و هم‌محله‌های هم‌مسیر خبر می‌شوند. «سرویس ثابت»: تیم همیشگیِ رفت‌وآمد، با نوبت و حساب.' },
   { el: '#leave-slot', t: 'دارم می‌روم', d: 'مقصدِ همین لحظه را حدس زده‌ایم؛ یک تپ و همکارانِ هم‌مسیرِ نزدیک خبردار می‌شوند.' },
-  { el: '.dock .dk-me', t: 'اطلاعات من', d: 'خانه، جاها و مسیرهای پرتکرار؛ یک بار بنویسید، همه‌ی فرم‌ها خودشان پر می‌شوند.' },
+  { el: '.dock .dk-home', t: 'خانه‌ی رسیدیم', d: 'همه‌ی سرویس‌ها در یک صفحه: مدرسه، سازمان، «کی می‌رسیم»، کارهای سر راه و آدرس‌های من.' },
   { el: '[data-a="menu"]', t: 'منو', d: 'مسیر‌ها، آگهی‌ها و بقیه این‌جاست؛ با کشیدن انگشت از راست به چپ هم باز می‌شود.' }]); };
 const goTour = () => $('#go-root .go') && tour('go3', [
   { el: '.go-sq', t: 'مقصد با یک تپ', d: 'جاهای شما مثل اسنپ این‌جاست؛ پرکاربردترین، اول. نگه داشتنِ انگشت روی هرکدام، حذفش می‌کند.' },
@@ -2739,7 +2747,7 @@ function jrView(J) {
   <section class="card jr-dx"><h3>🩺 تشخیص</h3><ul>${D.map(f => `<li class="is-${f.lv}"><span class="jr-dxi">${f.ic}</span><span><b>${esc(f.t)}</b>${f.fix ? `<small>${esc(f.fix)}</small>` : ''}</span></li>`).join('')}</ul></section>
   ${J.profiles.length > 1 ? `<div class="jr-ptabs no-print">${J.profiles.map((p, i) => `<button data-a="jr-prof" data-v="${i}" aria-pressed="${p === P}">${kindIc(p.kind)}<span>${esc(p.place ? p.place.name : p.label)}</span>${p.team ? '<i>تیم</i>' : ''}</button>`).join('')}</div>` : ''}
   <section class="card jr-swc"><h3>🗺️ مسیر در فرایند رسیدیم ${P && P.place ? `<small>${esc(P.place.name)}${P.place.city ? '، ' + esc(P.place.city) : ''}</small>` : ''}</h3>
-    <div class="jr-sw"><div class="jr-lanes"><span></span>${JR_LANES.map(([k, t], i) => `<span class="ln-h l${i}">${i === 0 ? shapeAv(P ? P.id : u.id, 28) + esc(fams[0] || t) : i === 1 ? `<img src="assets/icon.svg?v=65" alt="" width="26" height="26">${t}` : `<span class="jr-stack">${T ? T.members.filter(m => !m.me).slice(0, 3).map(m => shapeAv(m.id, 24)).join('') : '👥'}</span>${t}`}</span>`).join('')}</div>
+    <div class="jr-sw"><div class="jr-lanes"><span></span>${JR_LANES.map(([k, t], i) => `<span class="ln-h l${i}">${i === 0 ? shapeAv(P ? P.id : u.id, 28) + esc(fams[0] || t) : i === 1 ? `<img src="assets/icon.svg?v=66" alt="" width="26" height="26">${t}` : `<span class="jr-stack">${T ? T.members.filter(m => !m.me).slice(0, 3).map(m => shapeAv(m.id, 24)).join('') : '👥'}</span>${t}`}</span>`).join('')}</div>
       <div class="jr-grid" style="--n:${S.length}">${[0, 1, 2].map(l => `<i class="jr-lane l${l}" style="grid-column:${l + 2}"></i>`).join('')}<svg class="jr-wires" aria-hidden="true"></svg>
         ${S.map((s, i) => `<span class="jr-no is-${s.st}" style="grid-row:${i + 1}">${fa(i + 1)}</span><div class="jr-node is-${s.st} l${s.lane}" style="grid-row:${i + 1};grid-column:${s.lane + 2};--d:${i}" data-i="${i}">${i === cur ? `<span class="jr-here">${shapeAv(P ? P.id : u.id, 30)}<em>اینجاست</em></span>` : ''}<b><i>${s.ic}</i>${s.t}</b><small>${esc(s.sub || '')}</small>${s.at ? `<time>${jrAgo(s.at)}</time>` : ''}</div>`).join('')}
       </div></div>
@@ -2979,8 +2987,20 @@ async function act(a, el) {
   const p = active(), T = ui.team, w = ui.wiz;
   const plan = T && T.team ? planOf(T) : null, x = plan ? focusSlot(T, plan) : null;
   const tact = async (body, msg) => { try { await api('team_act', { profile_id: p.id, ...body }); await loadTeam(); renderMain(); watchArrival(); if (msg) toast(msg); } catch (e) { if (e.code === 'practice') return practice(body); fail(e); } };
+  if (a.startsWith('arr-')) return arrAct(a, el);
   switch (a) {
     case 'close': return closeLayer();
+    case 'hub': closeLayer(); hubGo(1); render(true); return scrollTo(0, 0);
+    case 'hub-kind': return hubKind(el.dataset.v);
+    case 'hub-go': closeLayer(); return goAllowed() && goProf() ? act('go-open', el) : act('intro-now', el);
+    case 'hub-addr': closeLayer(); return S.token ? myInfoSheet() : addrSheet();
+    case 'hub-peek': return hubPeek();
+    case 'hub-code': return hubCode();
+    case 'hub-tour': return hubTour(0, 1);
+    case 'addr-here': return addrSet(el.dataset.v);
+    case 'addr-map': { const k = el.dataset.v, b = BAS(), x = k === 'home' ? b : b.work || {}; closeLayer(); return pickOnMap(k === 'home' ? 'خانه کجاست؟' : 'محل کار کجاست؟', x.lat ? [x.lat, x.lng] : b.lat ? [b.lat, b.lng] : null, c => addrSet(k, c)); }
+    case 'in-done': return introFinish();
+    case 'in-relig': if (ui.intro) { ui.intro.a.relig = !ui.intro.a.relig; el.setAttribute('aria-pressed', String(!!ui.intro.a.relig)); snd('tap'); } return;
     case 'notice-x': S.noticeHid = CFG.notice; persist(); return paintNotice();
     case 'copy': return copyText(el.dataset.v).then(ok => toast(ok ? 'کپی شد.' : 'کپی نشد؛ دستی بردارید.'));
     case 'menu': return drawer();
@@ -2988,7 +3008,7 @@ async function act(a, el) {
     case 'toggle': { const k = el.dataset.v, o = ui.open[k] = !ui.open[k], L = el.nextElementSibling; el.setAttribute('aria-expanded', o); const cv = el.querySelector('.chev'); if (cv) cv.classList.toggle('open', o);
       if (L && L.classList.contains('plist')) { L.style.maxHeight = o ? L.scrollHeight + 'px' : '0px'; L.classList.toggle('closed', !o); } return; }
     case 'dim': return toast('این گزینه ' + (el.dataset.why || 'بعداً') + ' فعال می‌شود.');
-    case 'use': { if (el.closest('.side')) { if (el.dataset.id === S.active) { ui.pcol = !ui.pcol; snd('tap'); return renderSide(); } ui.pcol = false; return setActive(el.dataset.id); }
+    case 'use': { if (ui.hub) { hubGo(0); if (el.dataset.id === S.active) { closeLayer(); render(true); return scrollTo(0, 0); } } if (el.closest('.side')) { if (el.dataset.id === S.active) { ui.pcol = !ui.pcol; snd('tap'); return renderSide(); } ui.pcol = false; return setActive(el.dataset.id); }
       const inD = !!el.closest('.drawer'); if (el.dataset.id === S.active) { if (!inD) { closeLayer(); return; } ui.pcol = !ui.pcol; snd('tap'); return drawer(true); } ui.pcol = false; const q = allProfiles().find(x => x.id === el.dataset.id);
       if (inD && q && q.complete) { setActive(el.dataset.id); snd('tap'); return drawer(true); } closeLayer(); return setActive(el.dataset.id); }
     case 'about': closeLayer(); return aboutSheet();
@@ -3230,16 +3250,16 @@ async function act(a, el) {
     case 'in-jump': if (ui.intro) { ui.intro.jump = 1; ui.intro.say = ''; ui.intro.i = inSteps(ui.intro).indexOf(el.dataset.v); introRender(); } return;
     case 'in-peek': return inPeek();
     case 'in-peek-done': if (ui.intro) { ui.intro.peeked = 1; ui.intro.peekNow = 0; ui.intro.say = ui.intro.peek && ui.intro.peek.n > 0 ? 'دیدید؟ هم‌مسیر نزدیک است 😉 حالا بگویید برای کدام رفت‌وآمد.' : 'خب! حالا بگویید برای کدام رفت‌وآمد آمده‌اید.'; ui.intro.i = inSteps(ui.intro).indexOf('who'); introRender(); } return;
-    case 'in-name': if (ui.intro) { const v = (($('#in-fam') || {}).value || '').trim(); if (v.length < 2) return toast('نام خانوادگی را بنویسید 🙂'); ui.intro.a.fam = v; ui.intro.say = `خوشبختم، ${ui.intro.a.who === 'kids' ? 'خانواده‌ی' : ui.intro.a.g === 'f' ? 'خانم' : 'آقای'} ${v}! 🤝`; ui.intro.i = ui.intro.jump ? inSteps(ui.intro).indexOf('guess') : ui.intro.i + 1; ui.intro.jump = 0; introRender('land'); } return;
+    case 'in-name': if (ui.intro) { const v = (($('#in-fam') || {}).value || '').trim(); if (v.length < 2) return toast('نام خانوادگی را بنویسید 🙂'); ui.intro.a.fam = v; ui.intro.say = `خوشبختم، ${ui.intro.a.who === 'kids' ? 'خانواده‌ی' : ui.intro.a.g === 'f' ? 'خانم' : 'آقای'} ${v}! 🤝`; ui.intro.i = ui.intro.jump ? inSteps(ui.intro).indexOf('done') : ui.intro.i + 1; ui.intro.jump = 0; introRender('land'); } return;
     case 'in-loc': return inLoc();
     case 'in-loc-skip': if (ui.intro) { ui.intro.a.home = 'no'; ui.intro.say = 'باشد؛ بعداً خانه را روی نقشه می‌زنید.'; ui.intro.i++; introRender(); } return;
-    case 'in-home': if (ui.intro) { ui.intro.a.home = el.dataset.v; ui.intro.say = el.dataset.v === 'yes' ? 'عالی! خانه ثبت شد 🏠 حالا مقصد.' : 'باشد؛ بعداً روی نقشه.'; if (ui.intro.a.who === 'kids') ui.intro.say = el.dataset.v === 'yes' ? 'عالی! خانه ثبت شد 🏠' : 'باشد؛ در فرم روی نقشه می‌زنید.'; const L = inSteps(ui.intro); setTimeout(() => { if (!ui.intro) return; ui.intro.i = ui.intro.jump ? L.indexOf('guess') : L.indexOf('loc') + 1; ui.intro.jump = 0; introRender('land'); }, 240); } return;
+    case 'in-home': if (ui.intro) { ui.intro.a.home = el.dataset.v; ui.intro.say = el.dataset.v === 'yes' ? 'عالی! خانه ثبت شد 🏠 حالا مقصد.' : 'باشد؛ بعداً روی نقشه.'; if (ui.intro.a.who === 'kids') ui.intro.say = el.dataset.v === 'yes' ? 'عالی! خانه ثبت شد 🏠' : 'باشد؛ در فرم روی نقشه می‌زنید.'; const L = inSteps(ui.intro); setTimeout(() => { if (!ui.intro) return; ui.intro.i = ui.intro.jump ? L.indexOf('done') : L.indexOf('loc') + 1; ui.intro.jump = 0; introRender('land'); }, 240); } return;
     case 'in-pl': if (ui.intro) { const x = (ui.intro.res || [])[+el.dataset.i]; if (!x) return; ui.intro.pl = Object.assign({}, x); introRender(); } return;
     case 'in-city': if (ui.intro) { const c = IN_CITY.find(x => x[0] === el.dataset.v); if (c) { ui.intro.city = { n: c[0], lat: c[1], lng: c[2] }; ui.intro.res = []; introRender(); setTimeout(() => { const q = $('#in-q'); if (q) q.focus(); }, 60); } } return;
     case 'in-here': if (ui.intro && ui.intro.loc) { const L = ui.intro.loc; ui.intro.pl = { src: 'here', name: L.hood ? `محل کار (${L.hood})` : 'محل کار من', sub: 'موقعیت فعلی شما', lat: L.lat, lng: L.lng, city: L.city || '' }; introRender(); setTimeout(() => { const n = $('#in-pln'); if (n) { n.select(); n.focus(); } }, 80); } return;
     case 'in-pl-x': if (ui.intro) { ui.intro.pl = null; introRender(); } return;
-    case 'in-pl-skip': if (ui.intro) { ui.intro.pl = null; ui.intro.say = 'اشکالی ندارد؛ بعداً روی نقشه می‌زنید.'; ui.intro.i = inSteps(ui.intro).indexOf('guess'); introRender(); } return;
-    case 'in-pl-ok': if (ui.intro && ui.intro.pl) { const I = ui.intro, n0 = $('#in-pln'); if (n0 && n0.value.trim().length >= 3) I.pl.label = n0.value.trim(); I.say = I.pl.n ? `🎉 در «${I.pl.label || I.pl.name}» الان ${fa(I.pl.n)} نفر در رسیدیم هستند!` : `🏅 شما پیشگامِ «${I.pl.label || I.pl.name}» می‌شوید!`; I.jump = 0; I.i = inSteps(I).indexOf('guess'); introRender('land'); } return;
+    case 'in-pl-skip': if (ui.intro) { ui.intro.pl = null; ui.intro.say = 'اشکالی ندارد؛ بعداً روی نقشه می‌زنید.'; ui.intro.i = inSteps(ui.intro).indexOf('done'); introRender(); } return;
+    case 'in-pl-ok': if (ui.intro && ui.intro.pl) { const I = ui.intro, n0 = $('#in-pln'); if (n0 && n0.value.trim().length >= 3) I.pl.label = n0.value.trim(); I.say = I.pl.n ? `🎉 در «${I.pl.label || I.pl.name}» الان ${fa(I.pl.n)} نفر در رسیدیم هستند!` : `🏅 شما پیشگامِ «${I.pl.label || I.pl.name}» می‌شوید!`; I.jump = 0; I.i = inSteps(I).indexOf('done'); introRender('land'); } return;
     case 'in-sms': if (ui.intro) { const I = ui.intro; I.rules = !!($('#in-rules') || {}).checked; if (!I.rules) return toast('برای ادامه، قانون هم‌مسیری را بپذیرید.'); const ph = normPhone(($('#in-ph') || {}).value || ''); if (!ph) return toast('شماره را درست بنویسید؛ مثلاً ۰۹۱۲۱۲۳۴۵۶۷.');
       I.ph = { ph, busy: 1 }; introRender(); try { const r = await api('otp_send', { phone: ph, channel: 'sms' }); I.ph = { ph, sent: 1, dev: r.dev_code }; introRender(); setTimeout(() => otpAuto('#in-otp'), 300); } catch (e) { I.ph = { ph }; introRender(); toast(e.code === 'sms' ? `پیامک نرسید (کد ${fa(e.pcode || 0)})؛ کمی بعد دوباره.` : e.message); } } return;
     case 'in-otp': if (ui.intro) { const I = ui.intro, code = en((($('#in-otp') || {}).value || '').trim()); if (code.length < 4) return toast('کد را بنویسید.'); I.ph.busy = 1; introRender();
@@ -3619,7 +3639,8 @@ const IN_ASK = {
   work: [['📍', 'خانه', 'تا هم‌محله‌هایی که همان‌جا می‌روند پیدا شوند؛ خانه‌ی شما عمومی نمی‌شود.'], ['🏢', 'نامِ محل کار یا دانشگاه', 'تا فقط همکار و هم‌دانشگاهی ببینید.'], ['🕖', 'ساعت ورود و خروج', 'تا سرِ ساعت خودتان هم‌مسیر پیدا شود.']],
   now: [['📍', 'خانه', 'مبدأ هر روزتان؛ فقط برای فاصله حساب می‌شود.'], ['🏢', 'محل کار یا دانشگاه', 'مقصدی که هم‌مسیرها هم آن‌جا می‌روند.'], ['⚡', 'و تمام!', 'از آن به بعد هر بار فقط «دارم می‌روم» را بزنید.']] };
 const KNAME = { school: 'مدرسه', kinder: 'مهد', institute: 'کلاس', club: 'باشگاه', work: 'محل کار', uni: 'دانشگاه' };
-function inSteps(I) { const s = ['hello', 'value', 'who'], w = I.a.who; if (I.peekNow) s.push('peek'); if (!w) return s;
+function inSteps(I) { return ['hello', 'g', 'name', 'loc', 'done']; }
+function inStepsOld(I) { const s = ['hello', 'value', 'who'], w = I.a.who; if (I.peekNow) s.push('peek'); if (!w) return s;
   s.push('g'); s.push(...(w === 'kids' ? ['kkind', 'kn', 'car', 'pain'] : ['wkind', 'car', 'pain'])); s.push('name', 'loc'); if (w !== 'kids') s.push('place'); s.push('guess', w === 'kids' ? 'plan' : 'ready'); return s; }
 function inGuess() { const q = new URLSearchParams(location.search), f = (q.get('for') || '').toLowerCase(), r = (document.referrer || '') + ' ' + location.pathname;
   if (/school|kinder|madrese|mahd/.test(f) || /\/(schools|kinder)\b/.test(r)) return 'kids'; if (/work|org|uni|office/.test(f) || /\/orgs\b/.test(r)) return 'work'; if (/go|now/.test(f)) return 'now'; return ''; }
@@ -3635,12 +3656,13 @@ function inPin(mood) { return `<div class="in-pin go-pin${ui.intro && ui.intro.a
 function introRender(mood) { const I = ui.intro; if (!I) return; let el = $('#intro'); if (!el) { el = document.createElement('div'); el.id = 'intro'; el.className = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'آشنایی با رسیدیم'); document.body.appendChild(el); document.body.classList.add('intro-on'); inSwipe(el); }
   const L = inSteps(I), st = L[I.i] || 'hello', pct = Math.round(I.i / Math.max(L.length - 1, 8) * 100);
   const back = S.phone ? `<button class="in-login hot" data-a="in-login"><span>👋 خوش برگشتید! ورود با ${fa(String(S.phone).slice(0, 4))}•••</span><i class="in-hand" aria-hidden="true">👆</i></button>` : `<button class="in-login" data-a="in-login">قبلاً عضو شده‌ام؟ <b>ورود</b><i class="in-hand" aria-hidden="true">👆</i></button>`;
-  const top = `<div class="in-top">${st === 'hello' ? back : ''}<button class="in-skip" data-a="in-skip">بعداً</button><div class="in-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="سنجاقک دارد حدس می‌زند"><i style="width:${Math.max(4, pct)}%"></i>${I.i >= 2 ? `<span>${st === 'guess' || st === 'plan' || st === 'ready' ? '🎯 حدس زد!' : '🤔 سنجاقک دارد حدس می‌زند…'}</span>` : ''}</div></div>`;
+  const top = `<div class="in-top">${st === 'hello' ? back : ''}<button class="in-skip" data-a="in-skip">بعداً</button><div class="in-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="آشنایی کوتاه"><i style="width:${Math.max(4, pct)}%"></i>${I.i >= 2 ? `<span>${st === 'done' ? '🤝 آشنا شدیم!' : '🙂 آشنایی کوتاه'}</span>` : ''}</div></div>`;
   const say = I.say ? `<div class="in-say" role="status">${inPin(mood || 'land')}<p class="in-bub">${esc(I.say)}</p></div>` : '';
   let body = '', foot = '';
   if (st === 'hello') { body = `<div class="in-art in-meet" aria-hidden="true"><span class="in-home a">🏠</span><span class="in-road"></span><span class="in-home b">🏠</span><div class="in-mid">${inPin('land')}</div></div>
-      <h1 class="in-h">سلام! من سنجاقکم؛ برایتان <em>هم‌مسیر</em> پیدا می‌کنم.</h1><p class="in-p">هم‌مسیر یعنی کسی از نزدیکیِ شما که هر روز به همان‌جایی می‌رود که شما می‌روید؛ هم‌محله، هم‌جنس و آشنا.</p>`;
-    foot = `<button class="btn ac block in-next" data-a="in-next">چه فایده‌ای دارد؟ ${ic('back', 'i flip')}</button>`; }
+      <h1 class="in-h">سلام! من سنجاقکم؛ برایتان <em>هم‌مسیر</em> پیدا می‌کنم.</h1><p class="in-p">هم‌مسیر یعنی کسی از نزدیکیِ شما که همان‌جایی می‌رود که شما می‌روید؛ هم‌محله و آشنا. خرج و زحمت نصف می‌شود.</p>
+      <ul class="in-list in-vals">${[['🏡', 'خانواده‌محور'], ['🛡️', 'دختر با دختر، پسر با پسر؛ هم‌جنس'], ['💚', 'خانواده‌های هم‌باور کنار هم'], ['🎁', 'رایگان؛ راننده نداریم، پولی نگه نمی‌داریم']].map(([e, t], k) => `<li style="--d:${k * 120}ms"><span>${e}</span>${t}</li>`).join('')}</ul>`;
+    foot = `<button class="btn ac block in-next" data-a="in-next">آشنا شویم؛ ۳ سؤال کوتاه ${ic('back', 'i flip')}</button>`; }
   else if (st === 'value') { body = `<h1 class="in-h">با یک هم‌مسیر…</h1><ul class="in-list">${[['💸', 'خرجِ رفت‌وآمد تقسیم می‌شود'], ['⏱️', 'زحمتِ بردن و آوردن نوبتی می‌شود'], ['🛡️', 'هم‌جنس و هم‌محله؛ نه غریبه'], ['🌿', 'هر روز یک ماشین کمتر در شهر']].map(([e, t], k) => `<li style="--d:${k * 140}ms"><span>${e}</span>${t}</li>`).join('')}</ul>
       <p class="in-p sm">رایگان است. راننده نداریم؛ خانواده‌ها و همکارها را به هم می‌رسانیم. آخرش؟ <b>رسیدیم!</b></p>`;
     foot = `<button class="btn ac block in-next" data-a="in-next">حالا بازی: من حدس می‌زنم! ${ic('back', 'i flip')}</button>`; }
@@ -3653,7 +3675,8 @@ function introRender(mood) { const I = ui.intro; if (!I) return; let el = $('#in
     foot = P.n == null && !P.err ? `<button class="btn ac block in-next" data-a="in-peek" ${P.busy ? 'disabled' : ''}>📍 نشانم بده</button>` : `<button class="btn ac block in-next" data-a="in-peek-done">ادامه‌ی بازی ${ic('back', 'i flip')}</button>`; }
   else if (st === 'name') { const t = I.a.who === 'kids' ? 'خانواده‌ی' : I.a.g === 'f' ? 'خانم' : 'آقای';
     body = `${say}<h1 class="in-h sm">سنجاقک شما را چه صدا کند؟</h1><p class="in-p sm">فقط نام خانوادگی؛ هم‌مسیرها شما را با همین می‌شناسند. اسم کوچک لازم نیست.</p>
-      <label class="in-name"><span>${t}</span><input id="in-fam" maxlength="30" autocomplete="family-name" placeholder="مثلاً آسمان" value="${esc(I.a.fam || '')}"></label><p class="in-tag" id="in-hi" ${I.a.fam ? '' : 'hidden'}>🤝 خوشبختم، ${t} <b>${esc(I.a.fam || '')}</b>!</p>`;
+      <label class="in-name"><span>${t}</span><input id="in-fam" maxlength="30" autocomplete="family-name" placeholder="مثلاً آسمان" value="${esc(I.a.fam || '')}"></label><p class="in-tag" id="in-hi" ${I.a.fam ? '' : 'hidden'}>🤝 خوشبختم، ${t} <b>${esc(I.a.fam || '')}</b>!</p>
+      <div class="in-kinds"><button class="mi-pill" data-a="in-relig" aria-pressed="${!!I.a.relig}">🕌 مذهبی هستیم</button></div><p class="in-p sm">اختیاری؛ برای کنار هم نشاندن خانواده‌های هم‌باور.</p>`;
     foot = `<button class="btn ac block in-next" data-a="in-name">همین است ${ic('back', 'i flip')}</button>`; }
   else if (st === 'loc') { const L = I.loc || {};
     if (L.st === 'ok') { body = `${inPin('land')}<h1 class="in-h sm">پیدایتان کردم! 📍 الان خانه‌اید؟</h1><p class="in-p sm">اگر خانه‌اید، همین‌جا را خانه می‌گذارم و دیگر لازم نیست روی نقشه بگردید. نقطه‌ی دقیق خانه به هیچ‌کس نشان داده نمی‌شود${L.hood ? `؛ فقط محله: <b>${esc(L.hood)}</b>` : ''}.</p>
@@ -3679,6 +3702,11 @@ function introRender(mood) { const I = ui.intro; if (!I) return; let el = $('#in
       ${Ph.sent ? `<div class="field"><label for="in-otp">کدی که به <b dir="ltr">${esc(fa(Ph.ph))}</b> رفت</label><input id="in-otp" class="otp" inputmode="numeric" autocomplete="one-time-code"></div>${Ph.dev ? `<p class="note">${ic('flask')}کد آزمایشی: <b dir="ltr">${fa(Ph.dev)}</b></p>` : ''}`
         : `<div class="field"><label for="in-ph">شماره همراه (فقط برای ورود؛ به کسی نشان داده نمی‌شود)</label><input id="in-ph" type="tel" inputmode="tel" dir="ltr" placeholder="0912 123 4567" autocomplete="tel" value="${esc(Ph.ph || '')}"></div>`}`;
     foot = Ph.busy ? `<button class="btn ac block in-next" disabled>${Ph.sent ? 'دارم می‌سازم… ✨' : 'در حال ارسال…'}</button>` : Ph.sent ? `<button class="btn ac block in-next" data-a="in-otp">تأیید و ${I.a.who === 'now' ? 'برو سراغ «دارم می‌روم»' : 'بساز'} ${ic('back', 'i flip')}</button>` : `<button class="btn ac block in-next" data-a="in-sms">ارسال کد ${ic('back', 'i flip')}</button>`; }
+  else if (st === 'done') { const g = I.a.g, t = g === 'f' ? 'خانم' : g === 'm' ? 'آقای' : 'خانواده‌ی';
+    body = `<div class="in-guess">${inPin('up')}<h1 class="in-h">آشنا شدیم${I.a.fam ? `، ${t} ${esc(I.a.fam)}` : ''}! 🤝</h1><p class="in-big">از این به بعد هر سرویسی را بزنید، این‌ها را دوباره نمی‌پرسیم.</p>
+      <div class="in-chips">${g ? `<button class="in-chip" data-a="in-jump" data-v="g">${g === 'f' ? '👩 خانم' : '👨 آقا'} <i>✎</i></button>` : ''}${I.a.fam ? `<button class="in-chip" data-a="in-jump" data-v="name">🙂 ${esc(I.a.fam)}${I.a.relig ? ' · 🕌' : ''} <i>✎</i></button>` : ''}<button class="in-chip" data-a="in-jump" data-v="loc">🏠 ${I.a.home === 'yes' ? esc((I.loc || {}).hood || 'خانه ثبت شد') : 'خانه: بعداً'} <i>✎</i></button></div>
+      <p class="in-p sm">🔒 فقط روی همین گوشی می‌ماند تا وقتی وارد شوید.</p></div>`;
+    foot = `<button class="btn ac block in-next" data-a="in-done">برویم سراغ سرویس‌ها ${ic('back', 'i flip')}</button>`; }
   else if (st === 'guess') { const P = inPersona(I);
     body = `<div class="in-guess">${inPin('up')}<p class="in-k">🎯 حدس زدم! شما…</p><h1 class="in-h">${P.e} ${esc(P.t)}</h1><p class="in-big">${esc(P.v)}</p>
       <div class="in-chips">${I.a.fam ? `<button class="in-chip" data-a="in-jump" data-v="name">🙂 ${esc(I.a.fam)} <i>✎</i></button>` : ''}${I.a.home === 'yes' ? `<button class="in-chip" data-a="in-jump" data-v="loc">🏠 ${esc((I.loc || {}).hood || 'خانه ثبت شد')} <i>✎</i></button>` : ''}${I.pl ? `<button class="in-chip" data-a="in-jump" data-v="place">🏢 ${esc(I.pl.label || I.pl.name)} <i>✎</i></button>` : ''}${['g', 'kkind', 'kn', 'wkind', 'car', 'pain'].filter(k => I.a[k]).map(k => `<button class="in-chip" data-a="in-jump" data-v="${k}">${(INQ[k].o(I).find(o => o[0] === I.a[k]) || [])[1] || ''} ${esc((INQ[k].o(I).find(o => o[0] === I.a[k]) || [])[2] || '')} <i>✎</i></button>`).join('')}</div></div>`;
@@ -3700,7 +3728,7 @@ function inSwipe(el) { let x0 = null, y0 = 0; el.addEventListener('touchstart', 
 function inAnswer(q, v) { const I = ui.intro; if (!I) return; if (q === 'who' && v === 'peek') { I.peekNow = 1; I.say = ''; I.i = inSteps(I).indexOf('peek'); return introRender(); }
   const old = I.a[q]; I.a[q] = v; if (q === 'who' && old && old !== v) ['kkind', 'kn', 'wkind', 'car', 'pain'].forEach(k => delete I.a[k]);
   I.say = INR[q + ':' + v] || ''; const L = inSteps(I); $$('.in-opt').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  setTimeout(() => { if (!ui.intro) return; I.i = I.jump ? L.indexOf('guess') : Math.min(L.length - 1, L.indexOf(q) + 1); I.jump = 0; introRender(q === 'g' && v === 'f' ? 'land ears' : 'land'); }, 260); }
+  setTimeout(() => { if (!ui.intro) return; I.i = I.jump ? L.indexOf('done') : Math.min(L.length - 1, L.indexOf(q) + 1); I.jump = 0; introRender(q === 'g' && v === 'f' ? 'land ears' : 'land'); }, 260); }
 async function inPeek() { const I = ui.intro; if (!I) return; I.peek = { busy: 1 }; introRender(); let me = null; try { me = await here(); } catch (e) {}
   if (!ui.intro) return; if (!me) { I.peek = { err: 'موقعیت در دسترس نبود؛ اشکالی ندارد، بازی را ادامه می‌دهیم.' }; return introRender(); }
   try { const r = await api('near_peek', { lat: me.lat, lng: me.lng }); I.peek = { n: r.n < 0 ? null : r.n, err: r.n < 0 ? 'امروز زیاد نگاه کردید 🙂 بعد از ثبت‌نام دقیق‌تر نشان می‌دهیم.' : '' }; } catch (e) { I.peek = { err: 'الان نشد؛ بعداً دوباره.' }; } introRender(); }
@@ -3734,15 +3762,209 @@ function pioneerSheet(p) { const pl = (p && p.place) || {}, and = /android/i.tes
     <div class="pio-steps"><span class="on">🙋 شما</span><span>👤 همکار ۱</span><span>👤 همکار ۲</span><span>🏆 تیم</span></div></div>
     <div class="row2"><button class="btn ac" data-a="poster">🖼️ پوستر برای تابلو اعلانات</button><button class="btn line" data-a="pio-share">📣 پیام آماده برای گروه همکارها</button></div>
     ${and && ui.apk && ui.apk.url ? `<div class="hint">${ic('install')}<span><b>دوستان اندرویدی:</b> اپ رسیدیم را هم نصب کنید تا اعلان‌ها با صدا، حتی وقتی اپ بسته است، برسند. چون از کافه‌بازار نیست، گوشی ممکن است بپرسد؛ «اجازه‌ی نصب از این منبع» را بدهید. <button class="linkish" data-a="install">دانلود اپ</button></span></div>` : ''}`); }
+function introFinish() { const I = ui.intro; if (!I) return; const a = I.a, b = BAS(); if (a.g) b.g = a.g; if (a.fam) b.fam = a.fam; b.relig = !!a.relig;
+  if (a.home === 'yes' && I.loc && I.loc.lat) Object.assign(b, { lat: I.loc.lat, lng: I.loc.lng, hood: I.loc.hood || '', city: I.loc.city || '' }); b.at = Date.now(); b.sent = 0; persist();
+  introClose(); hubGo(1); render(true); scrollTo(0, 0); snd('ok'); if (S.token) basicSync(); }
 function introGo() { const I = ui.intro; if (!I) return; const a = I.a, kind = a.who === 'kids' ? (a.kkind || 'school') : (a.wkind || 'work'); introClose();
   S.intent = a.who; if (a.who === 'now') S.afterGo = 1; persist(); ui.linkPlace = null; wizOpen(null, { mode: 'new', kind, at: 'family' });
   try { const w = ui.wiz; if (w && w.d) { if (a.g) { w.d.pg = a.g; if (a.who === 'kids') w.d.rel = a.g === 'f' ? 'mother' : 'father'; }
       if (a.car && (a.who === 'kids' || a.car !== 'both')) w.d.role = a.car; if (a.who === 'kids' && a.kn && !(w.d.kids || []).length) w.d.kids = Array.from({ length: Math.min(3, +a.kn) }, () => ({ first: '', g: '', by: '' }));
       w.d.intro = { who: a.who, pain: a.pain || '' }; if (a.fam && !w.d.family) w.d.family = a.fam; if (a.home === 'yes' && I.loc && I.loc.lat && !w.d.lat) { w.d.lat = I.loc.lat; w.d.lng = I.loc.lng; if (I.loc.hood && !w.d.hood) w.d.hood = I.loc.hood; } wizRender(); } } catch (e) {} }
+/* ═════════ v66 «سوپراپ» — صفحه‌ی سفیدِ خدمات (۴ ستون)، دالانِ کوتاه، «کی می‌رسیم» و «کارهای سر راه» ═════════
+   The first screen is a plain white grid of services, like a super-app. The corridor only asks the shared basics once (gender, family
+   name, religious or not, home) and lands here; each service's own wizard then asks only its specialist questions (D-066). */
+const BAS = () => S.basic || (S.basic = {});
+const HUB_C = { school: '#1DBF73', work: '#2563EB', go: '#F97316', arr: '#7C3AED', err: '#DB2777', kinder: '#F59E0B', institute: '#0D9488', club: '#DC2626', uni: '#4F46E5', station: '#0EA5E9', addr: '#16A34A', peek: '#0891B2', code: '#9333EA', tell: '#65A30D' };
+function hubTiles() { const F = CFG.flags || {};
+  return [['school', 'hub-kind', 'رسیدیم<br>مدرسه', 'school', 'رایگان'], ['work', 'hub-kind', 'رسیدیم<br>سازمان', 'brief'], F.go_on === false ? null : ['go', 'hub-go', 'دارم<br>می‌روم', 'now', 'سریع'],
+    ['arr', 'arr-open', 'کی<br>می‌رسیم', 'bell', 'تازه'], ['err', 'arr-open', 'کارهای<br>سر راه', 'list', 'تازه'], ['kinder', 'hub-kind', 'مهد<br>کودک', 'kinder'], ['institute', 'hub-kind', 'آموزشگاه<br>و کلاس', 'book'],
+    ['club', 'hub-kind', 'باشگاه', 'ball'], ['uni', 'hub-kind', 'دانشگاه', 'cap'], F.station_on ? ['station', 'hub-kind', 'برگشت<br>از سفر', 'train'] : null, ['addr', 'hub-addr', 'آدرس‌های<br>من', 'home'],
+    ['peek', 'hub-peek', 'کسی<br>نزدیکم؟', 'search'], ['code', 'hub-code', 'کد<br>پوستر', 'ticket'], ['tell', 'tell', 'معرفی به<br>دیگران', 'share']].filter(Boolean); }
+function hubState(k) { if (k === 'arr') { const A = S.arr || {}; return A.on && A.dest ? ['on', 'روشن'] : null; } if (k === 'err') { const n = ((S.arr || {}).errs || []).filter(e => !e.done).length; return n ? ['n', fa(n)] : null; }
+  if (k === 'addr') { const I = ME.info || {}, b = S.basic || {}; return (I.lat || b.lat) ? null : ['warn', '!']; }
+  const ps = allProfiles().filter(p => p.kind === k); if (!ps.length) return null; const p = ps.find(x => x.team) || ps[0];
+  return !p.complete ? ['warn', 'نیمه‌کاره'] : p.team ? ['team', 'تیم ' + fa(p.team.no)] : ['seek', 'فعال']; }
+function hub() { const b = S.basic || {}, I = ME.info || {}, fam = I.family || b.fam, g = b.g || I.g, dr = (S.drafts || [])[0];
+  const hi = fam ? `سلام، ${g === 'f' ? 'خانم' : g === 'm' ? 'آقای' : 'خانواده‌ی'} ${esc(fam)}` : 'سلام! به رسیدیم خوش آمدید';
+  const home = I.lat || b.lat ? (I.hood || b.hood || 'ثبت شده') : '';
+  return `<div class="hub"><section class="hub-top"><div class="grow"><b class="hub-hi">${hi}</b><small>${home ? `${ic('home', 'i')}خانه: ${esc(home)}` : 'هم‌مسیرِ همسایه و همکار؛ رایگان'}</small></div>
+      ${S.token ? `<button class="hub-me" data-a="my-info" aria-label="اطلاعات من">${I.av ? `<img src="${esc(I.av)}" alt="">` : ic('user')}</button>` : `<button class="hub-in" data-a="login">ورود</button>`}<button class="hub-q" data-a="hub-tour" aria-label="راهنمای این صفحه">؟</button></section>
+    ${VALS().replace('class="h-vals"', 'class="h-vals hub-vals"')}
+    ${dr ? `<button class="hub-resume" data-a="resume-draft">${ic('spark', 'i')}<span class="grow"><b>ادامه‌ی «${esc(dr.label || 'مسیر')}»</b><small>چیزی از دست نرفته؛ از همان‌جا ادامه دهید</small></span>${ic('back', 'i')}</button>` : ''}
+    <nav class="hub-grid" aria-label="خدمات رسیدیم">${hubTiles().map(([k, a, l, i, tag]) => { const s = hubState(k);
+      return `<button class="hub-t" data-a="${a}" data-v="${k}" data-hk="${k}" style="--tc:${HUB_C[k]}"><span class="hub-ic">${ic(i, 'i')}${s ? `<em class="hub-st ${s[0]}">${s[1]}</em>` : tag ? `<em class="hub-tag">${tag}</em>` : ''}</span><span class="hub-l">${l}</span></button>`; }).join('')}</nav>
+    <p class="hub-foot">رسیدیم راننده ندارد و پولی نگه نمی‌دارد؛ خانواده‌ها و همکارهای هم‌مسیر را به هم می‌رساند. <button class="linkish" data-a="about">درباره‌ی ما</button></p></div>`; }
+function hubGo(on) { ui.hub = on ? 1 : 0; S.hubLast = ui.hub; persist(); }
+function hubKind(k) { const ps = allProfiles().filter(p => p.kind === k);
+  if (ps.length === 1) { hubGo(0); closeLayer(); if (ps[0].id === S.active) { render(true); return scrollTo(0, 0); } return setActive(ps[0].id); }
+  if (ps.length > 1) { hubGo(0); return switcher(); }
+  closeLayer(); ui.linkPlace = null; if (LV_KINDS.includes(k)) S.intent = 'work'; else if (k !== 'station') S.intent = 'kids'; persist();
+  return wizOpen(null, { mode: 'new', kind: k, at: 'family' }); }
+/* fill the new route's wizard from the corridor's basics; questions already answered are skipped, not asked twice */
+const W_ORDER = ['place0', 'kind', 'family', 'kids', 'home', 'needs', 'role', 'values', 'place', 'trip', 'snapp', 'rules', 'phone'];
+function basicFill(w) { const b = S.basic; if (!b) return 0; let n = 0;
+  if (b.fam && !w.d.family) { w.d.family = b.fam; n++; } if (b.g && !w.d.pg) { w.d.pg = b.g; n++; } if (b.relig && w.d.relig == null) w.d.relig = true;
+  if (b.lat && !w.d.lat) { w.d.lat = b.lat; w.d.lng = b.lng; if (b.hood && !w.d.hood) w.d.hood = b.hood; n++; } return n; }
+function wizSkips(w) { if (w.mode !== 'new' || w.pid) return; const sk = [];
+  if (wChild(w) && !w.d.rel && w.d.pg && S.basic && S.basic.g) w.d.rel = w.d.pg === 'f' ? 'mother' : 'father';
+  if ((w.d.family || '').trim().length >= 2 && w.d.pg && (!wChild(w) || w.d.rel)) sk.push('family');
+  if (w.d.lat && w.d.hood && w.kind !== 'station') sk.push('home'); w.skip = sk; }
+async function basicSync() { const b = S.basic; if (!S.token || !b || b.sent || ui.bsync) return; ui.bsync = 1;
+  try { const I = (await api('my_info', {})).info || {}, up = {}; if (!I.family && b.fam) up.family = b.fam; if (!I.lat && b.lat) Object.assign(up, { lat: b.lat, lng: b.lng, hood: b.hood || '' });
+    if (b.work && b.work.lat && !(I.places || []).length) up.places = [{ label: 'محل کار', kind: 'work', lat: b.work.lat, lng: b.work.lng }];
+    ME.info = Object.keys(up).length ? ((await api('my_info', Object.assign({ save: 1 }, up))).info || I) : I; b.sent = 1; persist(); } catch (e) { ui.bsync = 0; } }
+/* addresses on this phone before sign-in (moved into «اطلاعات من» after sign-in) */
+function addrSheet() { const b = BAS(), row = (k, e, t, x) => `<div class="addr-r"><span class="addr-e">${e}</span><span class="grow"><b>${t}</b><small>${x && x.lat ? esc(x.hood || 'ثبت شد ✓') : 'هنوز مشخص نشده'}</small></span><button class="btn sm line" data-a="addr-here" data-v="${k}">📍 همین‌جا</button><button class="btn sm line" data-a="addr-map" data-v="${k}">🗺️ نقشه</button></div>`;
+  sheet('آدرس‌های من', `${row('home', '🏡', 'خانه', b)}${row('work', '🏢', 'محل کار یا دانشگاه', b.work)}
+    <p class="note">${ic('shield')}<span>فقط روی همین گوشی می‌ماند. بعد از ورود به «اطلاعات من» می‌رود و فرم همه‌ی سرویس‌ها خودش پر می‌شود. روی نقشه‌ی دیگران، خانه حدود ۱۵۰ متر جابه‌جا دیده می‌شود.</span></p>
+    ${S.token ? '' : `<button class="btn line block" data-a="login">ورود و ذخیره در حساب</button>`}`, 'خانه و محل کار؛ یک بار، برای همه‌ی سرویس‌ها'); }
+async function addrSet(k, at) { const b = BAS(); let ll = at; if (!ll) { const me = await here(); if (!me) return toast(ui.geoErr === 'denied' ? 'اجازه‌ی موقعیت داده نشده؛ «نقشه» را بزنید.' : 'موقعیت پیدا نشد؛ «نقشه» را بزنید.'); ll = [me.lat, me.lng]; }
+  const o = { lat: ll[0], lng: ll[1], hood: '' }; try { const r = await api('reverse', { lat: o.lat, lng: o.lng }); o.hood = r.hood || ''; o.city = r.city || ''; } catch (e) {}
+  if (k === 'home') Object.assign(b, o); else b.work = o; b.sent = 0; ui.bsync = 0; persist(); snd('ok'); addrSheet(); if (S.token) basicSync(); render(); }
+async function hubPeek() { sheet('کسی نزدیکم هست؟', `<div class="peek-s">${inPin('')}<b id="pk-n">دارم نگاه می‌کنم… 👀</b><small id="pk-s">بی‌نام می‌شماریم؛ نه نامی، نه خانه‌ای. موقعیتتان ذخیره نمی‌شود.</small></div>`);
+  const put = (a, b2) => { const n = $('#pk-n'), s = $('#pk-s'); if (n) n.textContent = a; if (s) s.textContent = b2; }; let me = null; try { me = await here(); } catch (e) {}
+  if (!me) return put('موقعیت در دسترس نبود', 'اشکالی ندارد؛ با ثبت خانه در «آدرس‌های من» هم نزدیک‌ترین‌ها پیدا می‌شوند.');
+  try { const r = await api('near_peek', { lat: me.lat, lng: me.lng }); put(r.n > 0 ? `حدود ${fa(r.n)}${r.n >= 50 ? '+' : ''} نفر نزدیکتان در رسیدیم هستند 🎉` : r.n === 0 ? 'هنوز کسی این نزدیکی نیست' : 'امروز زیاد نگاه کردید 🙂', r.n > 0 ? 'برای پیدا کردن هم‌مسیر، یکی از سرویس‌ها را بزنید: مدرسه، سازمان یا «دارم می‌روم».' : 'یعنی شما می‌توانید اولین هم‌مسیرِ محله باشید 🌱 با «معرفی به دیگران» همسایه‌ها را خبر کنید.'); } catch (e) { put('الان نشد', 'کمی بعد دوباره امتحان کنید.'); } }
+function hubCode() { sheet('کد یا لینکِ پوستر', `<div class="row"><div class="field grow"><label for="code" class="hide">کد</label><input id="code" dir="ltr" placeholder="ABCD2345 یا لینک کامل" maxlength="60"></div><button class="btn" data-a="go-code">برو</button></div><p class="muted small">کد ۸ حرفیِ روی پوستر مدرسه، آموزشگاه یا شرکت (مثل <b dir="ltr">residim.ir/ABCD2345</b>)؛ مکانش از قبل تنظیم شده و فقط بقیه را پر می‌کنید.</p>`); setTimeout(() => { const c = $('#code'); if (c && matchMedia('(hover:hover)').matches) c.focus(); }, 120); }
+const hubTour = (n = 0, force) => { if (!force && (S.tours || {}).hub) return;
+  if (ui.intro || $('#intro') || $('#splash') || $('#layer').innerHTML.trim() || ui.wiz || $('.tour') || $('#arr-root .arr') || !$('.hub-grid')) { if (n < 8) setTimeout(() => hubTour(n + 1, force), 1500); return; }
+  if (force) S.tours = Object.assign({}, S.tours, { hub: 0 }); scrollTo(0, 0);
+  tour('hub', [{ el: '.hub-grid', t: 'همه‌ی رسیدیم در یک صفحه', d: 'هر کاشی یک سرویس است. یکی را بزنید؛ فقط سؤال‌های همان سرویس را می‌پرسیم. نام و خانه را یک بار گفته‌اید.' },
+    { el: '[data-hk="school"]', t: 'رسیدیم مدرسه', d: 'با خانواده‌های هم‌محله‌ی همان مدرسه تیم شوید و بچه‌ها را نوبتی ببرید و بیاورید. دختر با دختر، پسر با پسر؛ حساب شفاف؛ رایگان.' },
+    { el: '[data-hk="work"]', t: 'رسیدیم سازمان', d: 'همکار و هم‌محله، نه غریبه: یک تیم ثابت برای رفت‌وآمد هر روزه به محل کار.' },
+    { el: '[data-hk="go"]', t: 'دارم می‌روم (حالت سریع)', d: 'برای سفرِ همین لحظه: یک بار خانه و مقصد را بگذارید؛ بعد با یک تپ، هم‌مسیرهای نزدیک خبر می‌شوند.' },
+    { el: '[data-hk="arr"]', t: 'کی می‌رسیم؟ 🔔', d: 'در اتوبوس یا ماشین دیگران می‌خواهید چرت بزنید؟ مقصد را بگذارید؛ نزدیکش که شدید، گوشی بوق‌بوق می‌کند و می‌گوید: «رسیدیم!»' },
+    { el: '[data-hk="err"]', t: 'کارهای سر راه 📝', d: 'کارهایی که همیشه یادتان می‌رود، مثل ابزارفروشی یا تعمیر کفش. روی نقشه بگذارید؛ هر وقت از نزدیکش رد شدید، رسیدیم خبرتان می‌کند که ترمز بزنید.' },
+    { el: '[data-hk="addr"]', t: 'آدرس‌های من', d: 'خانه و محل کار را یک بار مشخص کنید؛ همه‌ی سرویس‌ها از همین استفاده می‌کنند.' },
+    { el: '.hub-vals', t: 'اصول ما', d: 'خانواده‌محور، هم‌جنس و کنار خانواده‌های هم‌باور. این‌ها همیشه رعایت می‌شوند.' },
+    { el: '.hub-q', t: 'هر وقت خواستید', d: 'با همین «؟» این راهنما دوباره پخش می‌شود.' }]); };
+
+/* ── «کی می‌رسیم»: a destination alarm for a passenger who wants to doze, and reminders for errands along the way.
+   Everything stays on this phone (S.arr); nothing is sent to the server. Works while the app is open (web) or in the background (Android app). */
+const AR = () => S.arr || (S.arr = { r: 1000, errs: [], recent: [] });
+const ARR_R = [[500, '۵۰۰ متر'], [1000, '۱ کیلومتر'], [2000, '۲ کیلومتر'], [5000, '۵ کیلومتر']], ERR_R = 400;
+const AW = { id: null, nat: null, pend: 0, wake: null, beep: null, tick: null };
+const dTxt = m => m >= 1000 ? `${fa(String(+(m / 1000).toFixed(m >= 10000 ? 0 : 1)).replace('.', '٫'))} کیلومتر` : `${fa(Math.round(m / 10) * 10)} متر`;
+function arrSpots() { const b = S.basic || {}, I = ME.info || {}, out = [], add = x => { if (x.lat && !out.some(y => hav(y.lat, y.lng, x.lat, x.lng) < 150)) out.push(x); };
+  add({ id: 'home', e: '🏡', t: 'خانه', lat: I.lat || b.lat, lng: I.lng || b.lng }); if (b.work) add({ id: 'work', e: '🏢', t: 'محل کار', lat: b.work.lat, lng: b.work.lng });
+  (I.places || []).forEach(x => add({ id: 'p' + x.id, e: x.kind === 'work' ? '🏢' : '📍', t: x.label, lat: x.lat, lng: x.lng }));
+  allProfiles().forEach(p => p.place && add({ id: 'r' + p.id, e: (KINDS[p.kind] || {}).child ? '🏫' : '🏢', t: p.place.name || p.label, lat: +p.place.lat, lng: +p.place.lng }));
+  (AR().recent || []).forEach(x => add(Object.assign({}, x, { e: '🕘' }))); return out.slice(0, 7); }
+function arrOpen(tab) { let root = $('#arr-root'); if (!root) { root = document.createElement('div'); root.id = 'arr-root'; document.body.appendChild(root); }
+  closeLayer(); lastFocus = document.activeElement; ui.arr = { tab: tab === 'err' ? 'err' : 'dest', q: '', res: [] }; document.body.classList.add('arr-open'); arrRender();
+  setTimeout(() => tour(ui.arr && ui.arr.tab === 'err' ? 'arr2' : 'arr1', arrTourSteps()), 500); }
+function arrClose() { const r = $('#arr-root'); if (r) r.innerHTML = ''; ui.arr = null; document.body.classList.remove('arr-open'); arrPill(); render(); }
+function arrTourSteps() { const e = ui.arr && ui.arr.tab === 'err';
+  return e ? [{ el: '.arr-seg', t: 'دو ابزار، یک سرویس', d: '«بیدارم کن» برای وقتی مسافرید و می‌خواهید چرت بزنید. «کارهای سر راه» برای کارهایی که در شهر همیشه یادتان می‌رود.' },
+    { el: '#arr-et', t: 'کار را بنویسید', d: 'مثلاً «خرید پیچ از ابزارفروشی»؛ بعد بگویید کجاست: همین‌جا که هستید، یا روی نقشه.' },
+    { el: '#arr-ew', t: 'حواسم باشد', d: `روشنش کنید؛ هر وقت با ماشین از ${fa(ERR_R)} متری آن‌جا رد شدید، رسیدیم بوق می‌زند و می‌گوید: «به ابزارفروشی نزدیک می‌شوی».` },
+    { el: '.arr-note', t: 'فقط روی گوشی شما', d: 'کارها و مقصدها به هیچ سروری فرستاده نمی‌شوند.' }]
+    : [{ el: '.arr-seg', t: 'دو ابزار، یک سرویس', d: '«بیدارم کن» برای وقتی مسافرید و می‌خواهید چرت بزنید. «کارهای سر راه» برای کارهایی که در شهر همیشه یادتان می‌رود.' },
+    { el: '#arr-spots', t: 'مقصد با یک تپ', d: 'خانه، محل کار و جاهای ذخیره‌شده این‌جاست؛ یا روی نقشه بزنید، یا اسمش را جست‌وجو کنید.' },
+    { el: '.arr-radii', t: 'چقدر زودتر خبرم کند؟', d: 'در اتوبوس بین‌شهری ۵ کیلومتر، در شهر ۱ کیلومتر خوب است؛ تا بیدار شوید و آماده‌ی پیاده شدن.' },
+    { el: '#arr-start', t: 'شروع و خیال راحت', d: 'صفحه روشن می‌ماند. نزدیک مقصد، گوشی بوق‌بوق می‌کند و می‌لرزد: «رسیدیم!» تا وقتی «بیدارم» را بزنید.' }]; }
+function arrRender() { const U = ui.arr, root = $('#arr-root'); if (!U || !root) return; const A = AR(), on = A.on && A.dest, R = U.tab === 'err';
+  const seg = `<div class="arr-seg" role="tablist"><button role="tab" aria-selected="${!R}" data-a="arr-tab" data-v="dest">🔔 بیدارم کن</button><button role="tab" aria-selected="${R}" data-a="arr-tab" data-v="err">📝 کارهای سر راه${(A.errs || []).filter(e => !e.done).length ? ` <i>${fa(A.errs.filter(e => !e.done).length)}</i>` : ''}</button></div>`;
+  let body;
+  if (!R && on) { body = `<div class="arr-live"><div class="arr-ring" id="arr-ring"><b id="arr-d">…</b><small>مانده تا «${esc(A.dest.t)}»</small></div><p class="arr-eta" id="arr-eta">منتظر موقعیت…</p><p class="arr-fresh" id="arr-fresh"></p>
+      <p class="arr-to">نزدیکِ ${dTxt(A.r)} مانده، بوق‌بوق می‌کنم: «رسیدیم!»</p><div class="row2"><button class="btn line" data-a="arr-test">🔊 امتحان صدا</button><button class="btn line bad" data-a="arr-stop">لغو</button></div></div>
+      <p class="arr-note">${ic('shield', 'i')}<span id="arr-wk">${NATIVE ? 'اپ رسیدیم حتی با صفحه‌ی خاموش حواسش هست. صدای گوشی را باز بگذارید.' : 'صفحه را روشن نگه می‌داریم. رسیدیم را باز بگذارید و گوشی را قفل نکنید؛ مرورگر در پس‌زمینه موقعیت نمی‌دهد. صدای گوشی را باز بگذارید.'}</span></p>`; }
+  else if (!R) { const sp = arrSpots(), d = U.pick;
+    body = `<p class="arr-lead">سوار اتوبوس یا ماشین دیگران هستید و می‌خواهید چرت بزنید؟ مقصد را بگذارید؛ نزدیکش که شدید، گوشی بوق‌بوق می‌کند: <b>«رسیدیم!»</b></p>
+      <h3 class="arr-h">کجا پیاده می‌شوید؟</h3><div class="arr-spots" id="arr-spots">${sp.map(x => `<button class="arr-sp" data-a="arr-pick" data-id="${esc(x.id)}" aria-pressed="${!!(d && d.id === x.id)}"><i>${x.e}</i><span>${esc(x.t)}</span></button>`).join('')}<button class="arr-sp add" data-a="arr-map" aria-pressed="${!!(d && d.id === 'map')}"><i>🗺️</i><span>روی نقشه</span></button></div>
+      <div class="in-search arr-q">${ic('search')}<input id="arr-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="یا اسم مقصد: میدان، ترمینال، شهر…" value="${esc(U.q || '')}"></div><div class="arr-res" id="arr-res">${arrRes()}</div>
+      ${d ? `<div class="arr-pickd">📍 <b>${esc(d.t)}</b>${d.sub ? `<small>${esc(d.sub)}</small>` : ''}</div>` : ''}
+      <h3 class="arr-h">چقدر زودتر خبرم کند؟</h3><div class="arr-radii chips">${ARR_R.map(([m, t]) => `<button class="chip" data-a="arr-r" data-v="${m}" aria-pressed="${A.r === m}">${t}</button>`).join('')}</div>
+      <button class="btn ac block arr-go" id="arr-start" data-a="arr-start" ${d ? '' : 'aria-disabled="true"'}>${d ? 'شروع؛ با خیال راحت چشم‌هایم را می‌بندم 😴' : 'اول مقصد را انتخاب کنید'}</button>
+      <p class="arr-note">${ic('shield', 'i')}<span>مقصد و موقعیت فقط روی همین گوشی است و به کسی فرستاده نمی‌شود.${NATIVE ? '' : ' در مرورگر، رسیدیم باید باز بماند؛ برای خاموش بودن صفحه، اپ اندروید رسیدیم را نصب کنید.'}</span></p>`; }
+  else { const L = A.errs || [], open = L.filter(e => !e.done), done = L.filter(e => e.done), pos = ui.arrPos;
+    const row = e => `<div class="arr-e ${e.done ? 'done' : ''}"><button class="arr-ck" data-a="arr-edone" data-id="${e.id}" aria-label="${e.done ? 'برگردان' : 'انجام شد'}" aria-pressed="${!!e.done}">${e.done ? '✓' : ''}</button><span class="grow"><b>${esc(e.t)}</b><small>${esc(e.hood || 'روی نقشه')}${pos && !e.done ? ` · ${dTxt(hav(pos.lat, pos.lng, e.lat, e.lng))}` : ''}</small></span><button class="arr-x" data-a="arr-edel" data-id="${e.id}" aria-label="پاک کردن">×</button></div>`;
+    body = `<p class="arr-lead">کاری دارید که «یک روز سر راه» انجامش بدهید؟ ابزارفروشی، تعمیر کفش، پست… روی نقشه بگذارید؛ هر وقت از نزدیکش رد شدید، رسیدیم یادتان می‌اندازد که ترمز بزنید.</p>
+      <div class="arr-add"><input id="arr-et" maxlength="60" placeholder="چه کاری؟ مثلاً خرید پیچ از ابزارفروشی" value="${esc(U.et || '')}"><div class="row2"><button class="btn line" data-a="arr-eadd" data-v="here">📍 همین‌جاست</button><button class="btn line" data-a="arr-eadd" data-v="map">🗺️ روی نقشه</button></div></div>
+      <button class="arr-sw" id="arr-ew" role="switch" aria-checked="${!!A.ew}" data-a="arr-ew"><span class="grow"><b>حواسم به کارهایم باشد</b><small>${A.ew ? `روشن؛ از ${fa(ERR_R)} متری هر کار بوق می‌زنم` : 'خاموش؛ روشنش کنید تا سر راه خبرتان کنم'}</small></span><i aria-hidden="true"></i></button>
+      <div class="arr-list">${open.length ? open.map(row).join('') : '<p class="muted small" style="text-align:center">هنوز کاری ننوشته‌اید.</p>'}${done.length ? `<details class="h-fold"><summary>انجام‌شده (${fa(done.length)})</summary>${done.map(row).join('')}</details>` : ''}</div>
+      <p class="arr-note">${ic('shield', 'i')}<span>کارها فقط روی همین گوشی است.${NATIVE ? ' اپ رسیدیم در پس‌زمینه هم حواسش هست.' : ' در مرورگر وقتی رسیدیم باز است حواسش هست؛ برای پس‌زمینه، اپ اندروید را نصب کنید.'}</span></p>`; }
+  root.innerHTML = `<div class="arr" role="dialog" aria-modal="true" aria-label="کی می‌رسیم"><div class="arr-top"><button class="icon-btn" data-a="arr-close" aria-label="بستن">${ic('close')}</button><b>${R ? 'کارهای سر راه' : 'کی می‌رسیم؟'}</b><button class="icon-btn hub-q" data-a="arr-help" aria-label="راهنما">؟</button></div>${seg}<div class="arr-b">${body}</div></div>`;
+  const q = $('#arr-q'); if (q) q.addEventListener('input', () => { U.q = q.value; clearTimeout(U.qt); U.qt = setTimeout(arrSearch, 400); });
+  const et = $('#arr-et'); if (et) et.addEventListener('input', () => { U.et = et.value; });
+  arrPaint(); }
+function arrRes() { const U = ui.arr; if (!U) return ''; if (U.busy) return '<p class="muted small">دارم می‌گردم… 🔎</p>';
+  return (U.res || []).slice(0, 6).map((x, k) => `<button class="in-opt" data-a="arr-res" data-i="${k}"><span class="in-oe">📍</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.sub || '')}</small></span></button>`).join('') || (U.q && U.q.trim().length > 1 ? '<p class="muted small">پیدا نشد؛ «روی نقشه» را بزنید.</p>' : ''); }
+async function arrSearch() { const U = ui.arr; if (!U) return; const qq = (U.q || '').trim(); if (qq.length < 2) { U.res = []; const b = $('#arr-res'); if (b) b.innerHTML = ''; return; } U.busy = 1; { const b = $('#arr-res'); if (b) b.innerHTML = arrRes(); }
+  try { const p = ui.arrPos || {}, r = await api('poi_search', { q: qq, lat: p.lat || (S.basic || {}).lat || 0, lng: p.lng || (S.basic || {}).lng || 0 }); if (ui.arr !== U || (U.q || '').trim() !== qq) return; U.res = (r.list || []).filter(x => x.lat); } catch (e) { U.res = []; }
+  U.busy = 0; const b = $('#arr-res'); if (b) b.innerHTML = arrRes(); }
+/* the location engine: one watcher for both tools; Android app = background watcher, web = watchPosition + screen wake lock */
+const arrNeed = () => { const A = S.arr || {}; return !!(A.on && A.dest) || !!(A.ew && (A.errs || []).some(e => !e.done)); };
+function arrSync() { const need = arrNeed();
+  if (need && AW.id == null && !AW.nat && !AW.pend) {
+    if (NATIVE && NP.BackgroundGeolocation) { AW.pend = 1; NP.BackgroundGeolocation.addWatcher({ backgroundMessage: 'حواسم به مقصد و کارهای سر راهتان هست.', backgroundTitle: 'رسیدیم: کی می‌رسیم', requestPermissions: true, stale: false, distanceFilter: 15 },
+        (loc, err) => { if (err) return arrErr(err.code === 'NOT_AUTHORIZED' ? 'denied' : 'off'); if (loc) arrPos({ lat: loc.latitude, lng: loc.longitude, acc: loc.accuracy, spd: loc.speed, t: Date.now() }); })
+      .then(id => { AW.pend = 0; AW.nat = id; if (!arrNeed()) arrSync(); }).catch(() => { AW.pend = 0; arrErr('off'); }); }
+    else if (navigator.geolocation) AW.id = navigator.geolocation.watchPosition(p => arrPos({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, spd: p.coords.speed, t: Date.now() }), e => arrErr(e.code === 1 ? 'denied' : 'off'), { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+    else arrErr('off'); }
+  if (!need) { if (AW.id != null) try { navigator.geolocation.clearWatch(AW.id); } catch (e) {} AW.id = null; if (AW.nat) try { NP.BackgroundGeolocation.removeWatcher({ id: AW.nat }); } catch (e) {} AW.nat = null; }
+  const A = S.arr || {}; if (A.on && A.dest) arrWake(); else arrWakeOff();
+  clearInterval(AW.tick); if (need) AW.tick = setInterval(arrPaint, 5000); arrPill(); }
+async function arrWake() { if (NATIVE || AW.wake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return; try { AW.wake = await navigator.wakeLock.request('screen'); AW.wake.addEventListener('release', () => { AW.wake = null; }); } catch (e) {} }
+function arrWakeOff() { try { AW.wake && AW.wake.release(); } catch (e) {} AW.wake = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.arr && S.arr.on) { arrWake(); arrPaint(); } });
+function arrErr(k) { ui.arrErr = k; arrPaint(); if (k === 'denied') toast('اجازه‌ی موقعیت داده نشده؛ بدون آن «کی می‌رسیم» نمی‌تواند خبرتان کند.'); }
+function arrPos(p) { const o = ui.arrPos; if ((p.spd == null || isNaN(p.spd)) && o && p.t > o.t) p.spd = hav(o.lat, o.lng, p.lat, p.lng) / ((p.t - o.t) / 1000); p.v = o && o.v != null && p.spd != null ? o.v * .7 + p.spd * .3 : p.spd; ui.arrPos = p; ui.arrErr = '';
+  const A = S.arr || {};
+  if (A.on && A.dest && !AW.beep) { const m = hav(p.lat, p.lng, A.dest.lat, A.dest.lng); if (m <= A.r && (p.acc || 0) < Math.max(400, A.r)) arrRing(); }
+  if (A.ew) (A.errs || []).forEach(e => { if (e.done) return; const m = hav(p.lat, p.lng, e.lat, e.lng); if (m <= ERR_R && Date.now() - (e.al || 0) > 20 * 60e3) { e.al = Date.now(); persist(); arrErrand(e); } });
+  arrPaint(); }
+function arrPaint() { const A = S.arr || {}, p = ui.arrPos, d = $('#arr-d');
+  if (d && A.dest) { if (p) { const m = hav(p.lat, p.lng, A.dest.lat, A.dest.lng), eta = p.v > 1.5 ? Math.max(1, Math.round(m / p.v / 60)) : null; d.textContent = dTxt(m); const e = $('#arr-eta'); if (e) e.textContent = eta ? `با همین سرعت، حدود ${fa(eta)} دقیقه دیگر` : 'ایستاده‌اید یا آرام می‌روید'; }
+    const f = $('#arr-fresh'); if (f) { const age = p ? Math.round((Date.now() - p.t) / 1000) : null; f.classList.toggle('bad', !p || age > 90 || !!ui.arrErr);
+      f.textContent = ui.arrErr === 'denied' ? '⚠️ اجازه‌ی موقعیت داده نشده' : ui.arrErr ? '⚠️ موقعیت در دسترس نیست؛ GPS را روشن کنید' : !p ? 'در حال گرفتن موقعیت…' : age > 90 ? `⚠️ موقعیت ${fa(Math.round(age / 60))} دقیقه است تازه نشده؛ رسیدیم را باز نگه دارید` : `موقعیت تازه است (${fa(age)} ثانیه پیش)`; } }
+  arrPill(); }
+function arrPill() { const A = S.arr || {}, show = A.on && A.dest && !ui.arr; let el = $('#arr-pill'); if (!show) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('button'); el.id = 'arr-pill'; el.className = 'arr-pill'; el.dataset.a = 'arr-open'; el.dataset.v = 'arr'; document.body.appendChild(el); }
+  const p = ui.arrPos; el.innerHTML = `🔔 <span>تا «${esc(A.dest.t)}»${p ? ': ' + dTxt(hav(p.lat, p.lng, A.dest.lat, A.dest.lng)) : ''}</span>`; }
+/* «بوق بوق»: two short honks + a long vibration, every 1.8 s, until «بیدارم» (ignores the app-sound switch: the user asked to be woken) */
+function arrHonk() { try { if (!SND.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) SND.ctx = new AC(); } const c = SND.ctx; if (!c) return; if (c.state === 'suspended') c.resume(); const t0 = c.currentTime + .02;
+    [[0, 440], [.26, 440], [.62, 660]].forEach(([at, f]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(.22, t0 + at + .01); g.gain.setValueAtTime(.22, t0 + at + .17); g.gain.linearRampToValueAtTime(0, t0 + at + .2); o.connect(g).connect(c.destination); o.start(t0 + at); o.stop(t0 + at + .22); }); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([280, 120, 280, 120, 600]); } catch (e) {} haptic('heavy'); }
+function arrRing() { const A = S.arr; if (!A || AW.beep) return; const name = A.dest.t; arrHonk(); AW.beep = setInterval(arrHonk, 1800); setTimeout(() => { if (AW.beep) arrAck(1); }, 3 * 60e3);
+  notify('رسیدیم! 🔔', `به «${name}» نزدیک شدید؛ آماده‌ی پیاده شدن.`, 0, 'residim');
+  const o = document.createElement('div'); o.className = 'arr-alarm'; o.id = 'arr-alarm'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', 'رسیدیم');
+  o.innerHTML = `<div class="arr-al-in"><span class="arr-al-e" aria-hidden="true">🚌</span><b>رسیدیم!</b><p>به «${esc(name)}» نزدیک شدید. وسایلتان را بردارید.</p><button class="btn block" data-a="arr-ack">بیدارم 👍</button></div>`; document.body.appendChild(o); }
+function arrAck(auto) { clearInterval(AW.beep); AW.beep = null; const o = $('#arr-alarm'); if (o) o.remove(); const A = AR(); A.on = 0; persist(); arrSync(); if (ui.arr) arrRender(); if (!auto) toast('به سلامت 🌿'); }
+function arrErrand(e) { arrHonk(); notify('سر راه: ' + e.t, `به «${e.hood || e.t}» نزدیک می‌شوید؛ وقت دارید یک ترمز بزنید؟`, 0, 'residim');
+  let b = $('#arr-ebar'); if (!b) { b = document.createElement('div'); b.id = 'arr-ebar'; b.className = 'arr-ebar'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+  b.innerHTML = `<span class="grow"><b>📝 ${esc(e.t)}</b><small>کمتر از ${fa(ERR_R)} متر با آن فاصله دارید.</small></span><button class="btn sm" data-a="arr-edone" data-id="${e.id}" data-bar="1">انجام شد</button><button class="btn sm line" data-a="arr-elater">بعداً</button>`; clearTimeout(AW.ebT); AW.ebT = setTimeout(() => { const x = $('#arr-ebar'); if (x) x.remove(); }, 60e3); }
+async function arrAct(a, el) { const A = AR(), U = ui.arr;
+  switch (a) {
+    case 'arr-open': return arrOpen(el.dataset.v);
+    case 'arr-close': return arrClose();
+    case 'arr-help': S.tours = Object.assign({}, S.tours, { [U && U.tab === 'err' ? 'arr2' : 'arr1']: 0 }); return tour(U && U.tab === 'err' ? 'arr2' : 'arr1', arrTourSteps());
+    case 'arr-tab': if (U) { U.tab = el.dataset.v; arrRender(); setTimeout(() => tour(U.tab === 'err' ? 'arr2' : 'arr1', arrTourSteps()), 300); } return;
+    case 'arr-r': A.r = +el.dataset.v; persist(); return arrRender();
+    case 'arr-pick': { const x = arrSpots().find(s => s.id === el.dataset.id); if (x && U) { U.pick = { id: x.id, t: x.t, lat: x.lat, lng: x.lng }; snd('tap'); arrRender(); } return; }
+    case 'arr-res': { const x = ((U && U.res) || [])[+el.dataset.i]; if (x && U) { U.pick = { id: 's' + uid(), t: x.name, sub: x.sub || '', lat: x.lat, lng: x.lng }; U.q = ''; U.res = []; arrRender(); } return; }
+    case 'arr-map': { const p = ui.arrPos, b = S.basic || {}; return pickOnMap('مقصد کجاست؟', p ? [p.lat, p.lng] : b.lat ? [b.lat, b.lng] : null, async c => { if (!ui.arr) return; const pk = ui.arr.pick = { id: 'map', t: 'نقطه‌ی روی نقشه', lat: c[0], lng: c[1] }; arrRender(); try { const r = await api('reverse', { lat: c[0], lng: c[1] }); if (r.hood && ui.arr && ui.arr.pick === pk) { pk.t = 'نزدیک ' + r.hood; arrRender(); } } catch (e) {} }); }
+    case 'arr-start': { const d = U && U.pick; if (!d) return toast('اول مقصد را انتخاب کنید.'); arrHonk(); /* a tap now unlocks sound for later */
+      const p = ui.arrPos; if (p && Date.now() - p.t < 60e3 && hav(p.lat, p.lng, d.lat, d.lng) <= A.r) return toast('همین حالا در همان فاصله‌اید! فاصله‌ی کوچک‌تری انتخاب کنید.');
+      A.dest = d; A.on = 1; A.at = Date.now(); if (!/^(home|work|p|r)/.test(d.id) || d.id === 'map') A.recent = [{ id: 'h' + uid(), t: d.t, lat: d.lat, lng: d.lng }, ...(A.recent || []).filter(x => hav(x.lat, x.lng, d.lat, d.lng) > 150)].slice(0, 3);
+      persist(); try { if (!NATIVE && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} arrSync(); arrRender(); return toast('شروع شد 🔔 نزدیک مقصد بیدارتان می‌کنم.'); }
+    case 'arr-stop': A.on = 0; persist(); arrSync(); arrRender(); return toast('لغو شد.');
+    case 'arr-test': arrHonk(); return;
+    case 'arr-ack': return arrAck();
+    case 'arr-ew': A.ew = A.ew ? 0 : 1; persist(); if (A.ew && !(A.errs || []).some(e => !e.done)) toast('روشن شد؛ حالا یک کار بنویسید.'); else if (A.ew) arrHonk(); arrSync(); return arrRender();
+    case 'arr-eadd': { const t = ((($('#arr-et') || {}).value) || '').trim(); if (t.length < 2) { toast('اول بنویسید چه کاری؟'); const i = $('#arr-et'); if (i) i.focus(); return; }
+      const save = async (ll) => { const e = { id: uid(), t: t.slice(0, 60), lat: ll[0], lng: ll[1], hood: '', at: Date.now() }; A.errs = [e, ...(A.errs || [])].slice(0, 30); if (A.ew == null || (A.errs.length === 1)) A.ew = 1; if (U) U.et = ''; persist(); arrSync(); arrRender(); toast('ثبت شد 📝 سر راه یادتان می‌اندازم.');
+        try { const r = await api('reverse', { lat: ll[0], lng: ll[1] }); e.hood = r.hood ? 'نزدیک ' + r.hood : ''; persist(); if (ui.arr) arrRender(); } catch (x) {} };
+      if (el.dataset.v === 'here') { const me = await here(); if (!me) return toast('موقعیت پیدا نشد؛ «روی نقشه» را بزنید.'); return save([me.lat, me.lng]); }
+      const p = ui.arrPos, b = S.basic || {}; return pickOnMap('این کار کجاست؟', p ? [p.lat, p.lng] : b.lat ? [b.lat, b.lng] : null, c => save(c)); }
+    case 'arr-edone': { const e = (A.errs || []).find(x => x.id === el.dataset.id); if (e) { e.done = e.done ? 0 : Date.now(); persist(); if (e.done) snd('done'); } if (el.dataset.bar) { const x = $('#arr-ebar'); if (x) x.remove(); } arrSync(); if (ui.arr) arrRender(); return; }
+    case 'arr-elater': { const x = $('#arr-ebar'); if (x) x.remove(); return; }
+    case 'arr-edel': { const e = (A.errs || []).find(x => x.id === el.dataset.id); if (!e || !confirm(`«${e.t}» پاک شود؟`)) return; A.errs = A.errs.filter(x => x !== e); persist(); arrSync(); return arrRender(); }
+  } }
 /* ═════════ events ═════════ */
 document.addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]');
-  if (tab) { if (!$('.chatx')) closeLayer(); if (ui.tab && ui.tab !== tab.dataset.tab) { NAV.stack.push(ui.tab); if (NAV.stack.length > 20) NAV.stack.shift(); } ui.tab = tab.dataset.tab; render(true); scrollTo(0, 0); if (ui.tab !== 'peers') loadTeam(); return; }
+  if (tab) { if (!$('.chatx')) closeLayer(); if (ui.hub) hubGo(0); if (ui.tab && ui.tab !== tab.dataset.tab) { NAV.stack.push(ui.tab); if (NAV.stack.length > 20) NAV.stack.shift(); } ui.tab = tab.dataset.tab; render(true); scrollTo(0, 0); if (ui.tab !== 'peers') loadTeam(); return; }
   const el = e.target.closest('[data-a]');
   if (!el || el.disabled || el.dataset.a === '' || el.tagName === 'SELECT') return;
   if (el.tagName === 'INPUT' && el.type === 'checkbox') return;
@@ -3791,6 +4013,8 @@ document.addEventListener('input', e => {
 const NAV = { stack: [], adm: [], armed: 0 };
 function appBack() {
   { const t = $('.tour'); if (t) { t.__end ? t.__end() : t.remove(); return true; } }
+  if ($('#arr-alarm')) { arrAck(); return true; }
+  if ($('#arr-root .arr') && !($('#pick-root') && $('#pick-root').innerHTML.trim())) { arrClose(); return true; }
   if ($('#go-root .go') && !$('#layer').innerHTML.trim() && GO.st !== 'pick') { act('go-back', { dataset: {} }); return true; }
   { const tp = document.querySelector('.tp-pop'); if (tp) { tp.remove(); return true; } }
   if ($('#pick-root') && $('#pick-root').innerHTML.trim()) { closePicker(); return true; }
@@ -3853,6 +4077,7 @@ async function nativeInit() { if (!NATIVE) return; document.body.classList.add('
   { const fm = location.hash.match(/^#fam\/([A-Za-z0-9]{6,12})/); if (fm) ui.famCode = fm[1]; const tm = location.hash.match(/^#trust\/([A-Za-z0-9]{6,12})/); if (tm) ui.trustCode = tm[1]; }
   { const am = location.hash.match(/^#amb\/([A-Za-z0-9]{8,40})/); if (am) { ui.amb = am[1]; const mr = document.createElement('meta'); mr.name = 'robots'; mr.content = 'noindex,nofollow'; document.head.appendChild(mr); } }
   if (!active()) S.active = (allProfiles()[0] || {}).id || null;
+  ui.hub = S.hubLast ? 1 : 0; if (S.arr && (S.arr.on || S.arr.ew)) setTimeout(arrSync, 1500);
   applyAccent();
   { const pm = location.hash.match(/^#pay\/(ok|fail)\/([A-Za-z0-9]+)/); if (pm) { render(true); return payResult(pm[1], pm[2]); } }
   if (location.hash === '#rules') { history.replaceState(null, '', BASE); render(true); return sheet('قوانین و حریم خصوصی', rulesHtml().replace('class="rules"', 'class="rules full"')); }

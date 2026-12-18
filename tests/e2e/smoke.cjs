@@ -23,7 +23,7 @@ const api = (a, b, t) => fetch(B + '/app/api/r6.php?a=' + a, { method: 'POST', h
     p.on('pageerror', e => errs.push(vp.width + ' ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::|404|ERR_/.test(m.text())) errs.push(vp.width + ' ' + m.text()); });
     const wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     await p.goto(B + '/'); await sleep(900); await p.click('#splash').catch(() => {}); await sleep(400); assert(!(await wide()), 'overflow home ' + vp.width);
-    await p.click('.school-main'); await sleep(400); assert.equal(await p.evaluate(() => window.__rs.ui.wiz.kind), 'school'); await p.keyboard.press('Escape'); await sleep(300); if (await p.$('[data-a="w-close-ok"]')) await p.click('[data-a="w-close-ok"]');
+    await p.click('[data-hk="school"]'); await sleep(400); assert.equal(await p.evaluate(() => window.__rs.ui.wiz.kind), 'school'); await p.keyboard.press('Escape'); await sleep(300); if (await p.$('[data-a="w-close-ok"]')) await p.click('[data-a="w-close-ok"]');
     await p.evaluate(t => localStorage.setItem('residim-06', JSON.stringify({ token: t, phone: '09121112233', drafts: [] })), T); await p.reload(); await sleep(900); await p.click('#splash').catch(() => {}); await sleep(1800);
     for (const tab of ['peers', 'team', 'money']) { await p.click(`${vp.width > 1000 ? '.side' : '.dock'} [data-tab="${tab}"]`); await sleep(900); assert(!(await wide()), 'overflow ' + tab + ' ' + vp.width); }
     // layout guards (v33): side/drawer never clip or scroll sideways, the desktop list is as tall as its content, floating cards never overlap
